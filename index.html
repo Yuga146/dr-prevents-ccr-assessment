@@ -93,6 +93,11 @@
     </div>
   </header>
 
+  <!-- SESSION RESTORED NOTICE BANNER -->
+  <div id="resumeBanner" class="hidden bg-amber-50 border-b border-amber-300 px-4 py-2.5 text-center text-xs font-semibold text-amber-950 no-print">
+    Page refreshed — your progress has been automatically restored right where you stopped.
+  </div>
+
   <!-- MAIN CONTENT CONTAINER -->
   <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 sm:py-8">
 
@@ -167,7 +172,7 @@
               <div class="mt-4 space-y-3">
                 <div class="bg-white rounded-xl p-3.5 border border-slate-200/80 flex items-center justify-between">
                   <div>
-                    <p class="text-xs font-extrabold uppercase tracking-wider text-purple-900">Part A</p>
+                    <p class="text-xs font-extrabold uppercase tracking-wider text-purple-900">Part A (40 Questions)</p>
                     <p class="text-sm font-semibold text-slate-800">Multiple Choice & Handle / Escalate</p>
                   </div>
                   <span class="font-display font-extrabold text-sm text-purple-950 bg-purple-50 border border-purple-200 px-3 py-1 rounded-lg">30 Marks</span>
@@ -175,7 +180,7 @@
 
                 <div class="bg-white rounded-xl p-3.5 border border-slate-200/80 flex items-center justify-between">
                   <div>
-                    <p class="text-xs font-extrabold uppercase tracking-wider text-purple-900">Part B</p>
+                    <p class="text-xs font-extrabold uppercase tracking-wider text-purple-900">Part B (12 Scenarios)</p>
                     <p class="text-sm font-semibold text-slate-800">Patient Chat Scenarios & System Actions</p>
                   </div>
                   <span class="font-display font-extrabold text-sm text-purple-950 bg-purple-50 border border-purple-200 px-3 py-1 rounded-lg">40 Marks</span>
@@ -183,7 +188,7 @@
 
                 <div class="bg-white rounded-xl p-3.5 border border-slate-200/80 flex items-center justify-between">
                   <div>
-                    <p class="text-xs font-extrabold uppercase tracking-wider text-purple-900">Part C</p>
+                    <p class="text-xs font-extrabold uppercase tracking-wider text-purple-900">Part C (30 Questions)</p>
                     <p class="text-sm font-semibold text-slate-800">Short Answers & Practical Checkpoints</p>
                   </div>
                   <span class="font-display font-extrabold text-sm text-purple-950 bg-purple-50 border border-purple-200 px-3 py-1 rounded-lg">30 Marks</span>
@@ -192,8 +197,8 @@
             </div>
 
             <div class="bg-purple-950/5 rounded-xl p-3.5 border border-purple-900/10 text-xs text-slate-700 space-y-1.5">
-              <p><strong class="text-purple-950">Objective Rules (Parts A & B):</strong> Single attempt per question. No going back to previous questions.</p>
-              <p><strong class="text-purple-950">Written & Practical (Part C):</strong> Type clear responses in the boxes provided.</p>
+              <p><strong class="text-purple-950">Objective Rules (Parts A & B):</strong> Single attempt per question. Progress saves automatically even if the browser refreshes.</p>
+              <p><strong class="text-purple-950">Written & Practical (Part C):</strong> Staff type clear answers in the boxes provided; supervisor grades Part C in Admin.</p>
             </div>
           </div>
         </div>
@@ -238,9 +243,9 @@
     <section id="viewPartC" class="hidden space-y-6">
       <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-purple-900/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <span class="inline-block text-[11px] font-extrabold uppercase tracking-widest text-purple-900 bg-purple-100 px-2.5 py-0.5 rounded-md">Final Section · 30 Marks</span>
+          <span class="inline-block text-[11px] font-extrabold uppercase tracking-widest text-purple-900 bg-purple-100 px-2.5 py-0.5 rounded-md">Final Section · 30 Marks (30 Questions)</span>
           <h2 class="font-display font-extrabold text-xl text-slate-900 mt-1">Part C: Short Answers & Practical Checkpoints</h2>
-          <p class="text-xs text-slate-600 mt-0.5">Answer clearly in your own words. If unsure of a rule or price, state how you would verify it—do not guess.</p>
+          <p class="text-xs text-slate-600 mt-0.5">Type your answer clearly inside each box below. Your typing is saved automatically.</p>
         </div>
         <div class="text-right shrink-0">
           <p class="text-xs text-slate-500">Candidate</p>
@@ -439,29 +444,6 @@
 
       let db = null;
 
-      function initFirebase() {
-        const badge = document.getElementById('cloudStatusBadge');
-        const dot = document.getElementById('cloudStatusDot');
-        const text = document.getElementById('cloudStatusText');
-        try {
-          if (window.firebase && FIREBASE_CONFIG.apiKey) {
-            if (!firebase.apps.length) {
-              firebase.initializeApp(FIREBASE_CONFIG);
-            }
-            db = firebase.firestore();
-            badge.className = "inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-400/40";
-            dot.className = "w-2 h-2 rounded-full bg-emerald-400";
-            text.textContent = "Cloud Sync Active";
-            subscribeToCloudData();
-          }
-        } catch (err) {
-          console.warn("Firebase init fallback to local:", err);
-          badge.className = "inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-200 border border-amber-400/40";
-          dot.className = "w-2 h-2 rounded-full bg-amber-400";
-          text.textContent = "Local Backup Mode";
-        }
-      }
-
       const CRITICAL_ERRORS_LIST = [
         "Quoting PEP price before qualifying exposure time & mode",
         "Delaying a PEP or distressed patient",
@@ -568,73 +550,167 @@
       const STORAGE_KEYS = {
         SUBMISSIONS: "dp_ccr_submissions_v3",
         PAPERS: "dp_ccr_papers_v3",
-        PASSCODE: "dp_ccr_admin_passcode_v3"
+        PASSCODE: "dp_ccr_admin_passcode_v3",
+        ACTIVE_EXAM: "dp_ccr_active_exam_state_v1"
       };
 
-      // Automatically recover & merge any submissions saved under older localStorage keys
-      function loadMergedLocalSubmissions() {
-        const keys = ["dp_ccr_submissions_v3", "dp_ccr_submissions_v2", "dp_ccr_submissions_v1", "ccr_submissions"];
+      function isValidFullPaper(p) {
+        return Boolean(
+          p &&
+          Array.isArray(p.partA) && p.partA.length > 0 &&
+          Array.isArray(p.partB) && p.partB.length > 0 &&
+          Array.isArray(p.partC) && p.partC.length > 0
+        );
+      }
+
+      function normalizeSubmissionRecord(raw, fallbackId) {
+        if (!raw || typeof raw !== "object") return null;
+        const name = raw.candidateName || raw.staffName || raw.name || raw.candidate;
+        if (!name && !Array.isArray(raw.objectiveResponses) && typeof raw.totalScore === "undefined") return null;
+        return {
+          id: raw.id || fallbackId || ("sub_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6)),
+          candidateName: String(name || "Staff Member"),
+          examDate: raw.examDate || raw.date || (raw.submittedAt ? String(raw.submittedAt).slice(0, 10) : "—"),
+          paperId: raw.paperId || DEFAULT_PAPER.id,
+          paperTitle: raw.paperTitle || DEFAULT_PAPER.title,
+          submittedAt: raw.submittedAt || raw.createdAt || new Date().toISOString(),
+          durationSeconds: Number(raw.durationSeconds || 0),
+          durationFormatted: raw.durationFormatted || formatDuration(Number(raw.durationSeconds || 0)),
+          partAScore: Number(raw.partAScore || 0),
+          partBScore: Number(raw.partBScore || 0),
+          partCScore: Number(raw.partCScore || 0),
+          totalScore: Number(raw.totalScore || (Number(raw.partAScore || 0) + Number(raw.partBScore || 0) + Number(raw.partCScore || 0))),
+          status: raw.status || "Pending Supervisor Review",
+          criticalErrors: Array.isArray(raw.criticalErrors) ? raw.criticalErrors : [],
+          supervisorRemarks: raw.supervisorRemarks || "",
+          objectiveResponses: Array.isArray(raw.objectiveResponses) ? raw.objectiveResponses : [],
+          partCAnswers: Array.isArray(raw.partCAnswers) ? raw.partCAnswers : []
+        };
+      }
+
+      // Scan ALL localStorage keys so no submission from any earlier code version is ever missed
+      function loadAllLocalSubmissions() {
         const map = new Map();
-        keys.forEach(k => {
-          try {
-            const arr = JSON.parse(localStorage.getItem(k) || "[]");
-            if (Array.isArray(arr)) {
-              arr.forEach(item => {
-                if (item && item.id) map.set(item.id, item);
-              });
-            }
-          } catch (_) {}
-        });
+        try {
+          for (let i = 0; i < localStorage.length; i++) {
+            const key = localStorage.key(i);
+            if (!key || key === STORAGE_KEYS.ACTIVE_EXAM || key === STORAGE_KEYS.PAPERS || key === STORAGE_KEYS.PASSCODE) continue;
+            try {
+              const parsed = JSON.parse(localStorage.getItem(key) || "null");
+              if (Array.isArray(parsed)) {
+                parsed.forEach((item, idx) => {
+                  const norm = normalizeSubmissionRecord(item, `${key}_${idx}`);
+                  if (norm) map.set(norm.id, norm);
+                });
+              } else if (parsed && typeof parsed === "object" && (parsed.candidateName || parsed.staffName || parsed.objectiveResponses)) {
+                const norm = normalizeSubmissionRecord(parsed, key);
+                if (norm) map.set(norm.id, norm);
+              }
+            } catch (_) {}
+          }
+        } catch (_) {}
+
         const merged = Array.from(map.values());
+        merged.sort((a, b) => String(b.submittedAt || "").localeCompare(String(a.submittedAt || "")));
         if (merged.length > 0) {
           localStorage.setItem(STORAGE_KEYS.SUBMISSIONS, JSON.stringify(merged));
         }
         return merged;
       }
 
-      let papers = JSON.parse(localStorage.getItem(STORAGE_KEYS.PAPERS) || "null") || [DEFAULT_PAPER];
-      if (!Array.isArray(papers) || papers.length === 0) papers = [DEFAULT_PAPER];
-      let submissions = loadMergedLocalSubmissions();
+      function loadValidPapers() {
+        let saved = null;
+        try {
+          saved = JSON.parse(localStorage.getItem(STORAGE_KEYS.PAPERS) || "null");
+        } catch (_) {}
+        const validList = Array.isArray(saved) ? saved.filter(isValidFullPaper) : [];
+        if (!validList.some(p => p.id === DEFAULT_PAPER.id)) {
+          validList.unshift(DEFAULT_PAPER);
+        }
+        localStorage.setItem(STORAGE_KEYS.PAPERS, JSON.stringify(validList));
+        return validList;
+      }
+
+      let papers = loadValidPapers();
+      let submissions = loadAllLocalSubmissions();
       let adminPasscode = (localStorage.getItem(STORAGE_KEYS.PASSCODE) || "").trim() || "admin123";
 
       let currentExam = null;
       let timerInterval = null;
       let activeSubmissionDetailId = null;
 
+      function initFirebase() {
+        const badge = document.getElementById('cloudStatusBadge');
+        const dot = document.getElementById('cloudStatusDot');
+        const text = document.getElementById('cloudStatusText');
+        try {
+          if (window.firebase && FIREBASE_CONFIG.apiKey) {
+            if (!firebase.apps.length) {
+              firebase.initializeApp(FIREBASE_CONFIG);
+            }
+            db = firebase.firestore();
+            badge.className = "inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-400/40";
+            dot.className = "w-2 h-2 rounded-full bg-emerald-400";
+            text.textContent = "Cloud Sync Active";
+            subscribeToCloudData();
+          }
+        } catch (err) {
+          console.warn("Firebase init fallback to local:", err);
+          badge.className = "inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-200 border border-amber-400/40";
+          dot.className = "w-2 h-2 rounded-full bg-amber-400";
+          text.textContent = "Local Backup Mode";
+        }
+      }
+
+      function mergeIncomingSubmissions(list) {
+        if (!Array.isArray(list) || list.length === 0) return;
+        const mergedMap = new Map();
+        submissions.forEach(s => { if (s && s.id) mergedMap.set(s.id, s); });
+        list.forEach(s => { if (s && s.id) mergedMap.set(s.id, s); });
+        submissions = Array.from(mergedMap.values());
+        submissions.sort((a, b) => String(b.submittedAt || "").localeCompare(String(a.submittedAt || "")));
+        localStorage.setItem(STORAGE_KEYS.SUBMISSIONS, JSON.stringify(submissions));
+        renderSubmissionsTable();
+        if (activeSubmissionDetailId) {
+          openTranscriptDetail(activeSubmissionDetailId);
+        }
+      }
+
       function subscribeToCloudData() {
         if (!db) return;
 
-        db.collection("ccr_exam_submissions").onSnapshot((snap) => {
-          const cloudSubs = [];
-          snap.forEach((doc) => cloudSubs.push({ id: doc.id, ...doc.data() }));
-          cloudSubs.sort((a, b) => String(b.submittedAt || "").localeCompare(String(a.submittedAt || "")));
-          if (cloudSubs.length > 0) {
-            const mergedMap = new Map();
-            submissions.forEach(s => { if (s && s.id) mergedMap.set(s.id, s); });
-            cloudSubs.forEach(s => { if (s && s.id) mergedMap.set(s.id, s); });
-            submissions = Array.from(mergedMap.values());
-            submissions.sort((a, b) => String(b.submittedAt || "").localeCompare(String(a.submittedAt || "")));
-            localStorage.setItem(STORAGE_KEYS.SUBMISSIONS, JSON.stringify(submissions));
-            renderSubmissionsTable();
-            if (activeSubmissionDetailId) {
-              openTranscriptDetail(activeSubmissionDetailId);
-            }
-          }
-        }, (err) => console.warn("Submissions sync warning:", err));
+        // Listen to primary collection AND recover from any legacy collection names used earlier
+        const submissionCollections = ["ccr_exam_submissions", "ccr_submissions", "submissions", "exam_submissions"];
+        submissionCollections.forEach((colName) => {
+          db.collection(colName).onSnapshot((snap) => {
+            const incoming = [];
+            snap.forEach((doc) => {
+              const norm = normalizeSubmissionRecord(doc.data(), doc.id);
+              if (norm) incoming.push(norm);
+            });
+            mergeIncomingSubmissions(incoming);
+          }, (err) => console.warn(`Sync notice (${colName}):`, err));
+        });
 
         db.collection("ccr_exam_papers").onSnapshot((snap) => {
-          const cloudPapers = [];
+          const validCloudPapers = [];
           snap.forEach((doc) => {
-            const d = doc.data();
-            if (d && Array.isArray(d.partA) && Array.isArray(d.partB)) {
-              cloudPapers.push({ id: doc.id, ...d });
+            const candidate = { id: doc.id, ...doc.data() };
+            // CRITICAL: Only accept papers that actually have Part A, Part B, and Part C populated
+            if (isValidFullPaper(candidate)) {
+              validCloudPapers.push(candidate);
             }
           });
-          if (cloudPapers.length > 0) {
-            papers = cloudPapers;
-            localStorage.setItem(STORAGE_KEYS.PAPERS, JSON.stringify(papers));
-            populatePaperDropdowns();
+
+          if (!validCloudPapers.some(p => p.id === DEFAULT_PAPER.id)) {
+            validCloudPapers.unshift(DEFAULT_PAPER);
+            // Repair/seed the complete paper into Firestore so empty docs never linger
+            db.collection("ccr_exam_papers").doc(DEFAULT_PAPER.id).set(DEFAULT_PAPER).catch(() => {});
           }
+
+          papers = validCloudPapers;
+          localStorage.setItem(STORAGE_KEYS.PAPERS, JSON.stringify(papers));
+          populatePaperDropdowns();
         }, (err) => console.warn("Papers sync warning:", err));
 
         db.collection("ccr_exam_settings").doc("security").onSnapshot((doc) => {
@@ -661,6 +737,7 @@
       }
 
       async function savePaperToStore(paperObj) {
+        if (!isValidFullPaper(paperObj)) return;
         const idx = papers.findIndex(p => p.id === paperObj.id);
         if (idx >= 0) papers[idx] = paperObj;
         else papers.push(paperObj);
@@ -672,6 +749,97 @@
           } catch (err) {
             console.error("Paper cloud save warning:", err);
           }
+        }
+      }
+
+      // ==================== ACTIVE EXAM PERSISTENCE (ACCIDENTAL REFRESH RECOVERY) ====================
+      function persistActiveExamState() {
+        if (!currentExam) {
+          localStorage.removeItem(STORAGE_KEYS.ACTIVE_EXAM);
+          return;
+        }
+        try {
+          const snapshot = {
+            id: currentExam.id,
+            candidateName: currentExam.candidateName,
+            examDate: currentExam.examDate,
+            paperId: currentExam.paperId,
+            paperTitle: currentExam.paperTitle,
+            elapsedSeconds: currentExam.elapsedSeconds || 0,
+            phase: currentExam.phase || "objective",
+            currentIndex: currentExam.currentIndex || 0,
+            objectiveResponses: currentExam.objectiveResponses || [],
+            partCDrafts: currentExam.partCDrafts || {}
+          };
+          localStorage.setItem(STORAGE_KEYS.ACTIVE_EXAM, JSON.stringify(snapshot));
+        } catch (e) {
+          console.warn("Unable to save active exam state:", e);
+        }
+      }
+
+      function clearActiveExamState() {
+        localStorage.removeItem(STORAGE_KEYS.ACTIVE_EXAM);
+      }
+
+      function tryRestoreInterruptedExam() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEYS.ACTIVE_EXAM);
+          if (!raw) return false;
+          const saved = JSON.parse(raw);
+          if (!saved || !saved.candidateName || !saved.id) return false;
+
+          // If this exam was already submitted, clear the active draft
+          if (submissions.some(s => s.id === saved.id)) {
+            clearActiveExamState();
+            return false;
+          }
+
+          const paper = papers.find(p => p.id === saved.paperId && isValidFullPaper(p)) || DEFAULT_PAPER;
+          const objectiveQueue = [
+            ...paper.partA.map(q => ({ ...q, partLabel: "Part A · Multiple Choice & Triage" })),
+            ...paper.partB.map(q => ({ ...q, partLabel: "Part B · Patient Chat Scenario" }))
+          ];
+
+          const safeIndex = Math.min(Math.max(0, Number(saved.currentIndex || 0)), objectiveQueue.length);
+          const resumedPhase = (saved.phase === "partC" || safeIndex >= objectiveQueue.length) ? "partC" : "objective";
+
+          currentExam = {
+            id: saved.id,
+            candidateName: saved.candidateName,
+            examDate: saved.examDate || new Date().toISOString().slice(0, 10),
+            paperId: paper.id,
+            paperTitle: paper.title,
+            startTime: Date.now() - (Number(saved.elapsedSeconds || 0) * 1000),
+            elapsedSeconds: Number(saved.elapsedSeconds || 0),
+            phase: resumedPhase,
+            objectiveQueue: objectiveQueue,
+            currentIndex: safeIndex,
+            locked: false,
+            objectiveResponses: Array.isArray(saved.objectiveResponses) ? saved.objectiveResponses : [],
+            partCItems: paper.partC,
+            partCDrafts: saved.partCDrafts || {}
+          };
+
+          document.getElementById("timerDisplay").textContent = formatDuration(currentExam.elapsedSeconds);
+          startTimer();
+
+          const banner = document.getElementById("resumeBanner");
+          if (banner) {
+            banner.classList.remove("hidden");
+            setTimeout(() => banner.classList.add("hidden"), 7000);
+          }
+
+          if (resumedPhase === "partC") {
+            enterPartC();
+          } else {
+            document.getElementById("objCandidateLabel").textContent = `Candidate: ${currentExam.candidateName}`;
+            showView("viewObjective");
+            renderCurrentObjectiveQuestion();
+          }
+          return true;
+        } catch (err) {
+          console.warn("Session restore skipped:", err);
+          return false;
         }
       }
 
@@ -700,6 +868,9 @@
           if (!currentExam) return;
           currentExam.elapsedSeconds = Math.floor((Date.now() - currentExam.startTime) / 1000);
           document.getElementById("timerDisplay").textContent = formatDuration(currentExam.elapsedSeconds);
+          if (currentExam.elapsedSeconds % 5 === 0) {
+            persistActiveExamState();
+          }
         }, 1000);
       }
 
@@ -713,8 +884,10 @@
       function populatePaperDropdowns() {
         const select = document.getElementById("paperSelect");
         const adminSelect = document.getElementById("adminPaperSelect");
-        if (select) select.innerHTML = papers.map(p => `<option value="${p.id}">${p.title}</option>`).join("");
-        if (adminSelect) adminSelect.innerHTML = papers.map(p => `<option value="${p.id}">${p.title}</option>`).join("");
+        const validPapers = papers.filter(isValidFullPaper);
+        const list = validPapers.length > 0 ? validPapers : [DEFAULT_PAPER];
+        if (select) select.innerHTML = list.map(p => `<option value="${p.id}">${p.title}</option>`).join("");
+        if (adminSelect) adminSelect.innerHTML = list.map(p => `<option value="${p.id}">${p.title}</option>`).join("");
       }
 
       function beginAssessment() {
@@ -732,10 +905,12 @@
           return;
         }
 
-        const paper = papers.find(p => p.id === paperId) || papers[0];
+        const picked = papers.find(p => p.id === paperId && isValidFullPaper(p));
+        const paper = picked || DEFAULT_PAPER;
+
         const objectiveQueue = [
-          ...(paper.partA || []).map(q => ({ ...q, partLabel: "Part A · Multiple Choice & Triage" })),
-          ...(paper.partB || []).map(q => ({ ...q, partLabel: "Part B · Patient Chat Scenario" }))
+          ...paper.partA.map(q => ({ ...q, partLabel: "Part A · Multiple Choice & Triage" })),
+          ...paper.partB.map(q => ({ ...q, partLabel: "Part B · Patient Chat Scenario" }))
         ];
 
         currentExam = {
@@ -746,13 +921,16 @@
           paperTitle: paper.title,
           startTime: Date.now(),
           elapsedSeconds: 0,
+          phase: "objective",
           objectiveQueue: objectiveQueue,
           currentIndex: 0,
           locked: false,
           objectiveResponses: [],
-          partCItems: paper.partC || []
+          partCItems: paper.partC,
+          partCDrafts: {}
         };
 
+        persistActiveExamState();
         document.getElementById("objCandidateLabel").textContent = `Candidate: ${name}`;
         document.getElementById("timerDisplay").textContent = "00:00";
         startTimer();
@@ -762,6 +940,10 @@
 
       function renderCurrentObjectiveQuestion() {
         const q = currentExam.objectiveQueue[currentExam.currentIndex];
+        if (!q) {
+          enterPartC();
+          return;
+        }
         const total = currentExam.objectiveQueue.length;
         const num = currentExam.currentIndex + 1;
 
@@ -813,6 +995,26 @@
           maxMarks: q.marks
         });
 
+        // Advance saved index immediately so even if user refreshes during the 3.5s feedback, it resumes at the NEXT question
+        const nextIndex = currentExam.currentIndex + 1;
+        const snapshotCopy = {
+          ...currentExam,
+          currentIndex: nextIndex,
+          phase: nextIndex >= currentExam.objectiveQueue.length ? "partC" : "objective"
+        };
+        localStorage.setItem(STORAGE_KEYS.ACTIVE_EXAM, JSON.stringify({
+          id: snapshotCopy.id,
+          candidateName: snapshotCopy.candidateName,
+          examDate: snapshotCopy.examDate,
+          paperId: snapshotCopy.paperId,
+          paperTitle: snapshotCopy.paperTitle,
+          elapsedSeconds: snapshotCopy.elapsedSeconds,
+          phase: snapshotCopy.phase,
+          currentIndex: snapshotCopy.currentIndex,
+          objectiveResponses: snapshotCopy.objectiveResponses,
+          partCDrafts: snapshotCopy.partCDrafts
+        }));
+
         const container = document.getElementById("objOptionsContainer");
         const buttons = container.querySelectorAll("button");
         buttons.forEach((btn, idx) => {
@@ -846,6 +1048,7 @@
         setTimeout(() => {
           currentExam.currentIndex += 1;
           if (currentExam.currentIndex < currentExam.objectiveQueue.length) {
+            persistActiveExamState();
             renderCurrentObjectiveQuestion();
           } else {
             enterPartC();
@@ -854,21 +1057,39 @@
       }
 
       function enterPartC() {
+        currentExam.phase = "partC";
+        if (!currentExam.partCItems || currentExam.partCItems.length === 0) {
+          currentExam.partCItems = DEFAULT_PAPER.partC;
+        }
+        persistActiveExamState();
+
         document.getElementById("partCCandidateName").textContent = currentExam.candidateName;
         const container = document.getElementById("partCQuestionsContainer");
-        container.innerHTML = currentExam.partCItems.map((item) => `
-          <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/90 space-y-3">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-[11px] font-extrabold uppercase tracking-wider text-purple-900 bg-purple-50 border border-purple-200 px-2.5 py-0.5 rounded-md">
-                ${item.id} · ${item.section}
-              </span>
-              <span class="text-xs font-bold text-slate-500">${item.marks.toFixed(2)} Mark</span>
+        container.innerHTML = currentExam.partCItems.map((item) => {
+          const savedVal = (currentExam.partCDrafts && currentExam.partCDrafts[item.id]) || "";
+          return `
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/90 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-extrabold uppercase tracking-wider text-purple-900 bg-purple-50 border border-purple-200 px-2.5 py-0.5 rounded-md">
+                  ${item.id} · ${item.section}
+                </span>
+                <span class="text-xs font-bold text-slate-500">${item.marks.toFixed(2)} Mark</span>
+              </div>
+              <p class="text-sm font-bold text-slate-900 leading-relaxed">${item.prompt}</p>
+              <textarea data-partc-id="${item.id}" rows="3" placeholder="Type your answer here..."
+                class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-purple-800 bg-slate-50/40">${savedVal}</textarea>
             </div>
-            <p class="text-sm font-bold text-slate-900 leading-relaxed">${item.prompt}</p>
-            <textarea data-partc-id="${item.id}" rows="3" placeholder="Type your answer here..."
-              class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-purple-800 bg-slate-50/40"></textarea>
-          </div>
-        `).join("");
+          `;
+        }).join("");
+
+        container.querySelectorAll("textarea[data-partc-id]").forEach(ta => {
+          ta.addEventListener("input", () => {
+            if (!currentExam) return;
+            if (!currentExam.partCDrafts) currentExam.partCDrafts = {};
+            currentExam.partCDrafts[ta.dataset.partcId] = ta.value;
+            persistActiveExamState();
+          });
+        });
 
         showView("viewPartC");
       }
@@ -924,6 +1145,7 @@
         };
 
         await saveSubmissionToStore(record);
+        clearActiveExamState();
 
         document.getElementById("doneName").textContent = record.candidateName;
         document.getElementById("doneDuration").textContent = record.durationFormatted;
@@ -1052,7 +1274,17 @@
 
         const letters = ["A", "B", "C", "D"];
         const body = document.getElementById("transcriptDetailBody");
-        const partCAnswers = Array.isArray(sub.partCAnswers) ? sub.partCAnswers : [];
+        const partCAnswers = (Array.isArray(sub.partCAnswers) && sub.partCAnswers.length > 0)
+          ? sub.partCAnswers
+          : DEFAULT_PAPER.partC.map(item => ({
+              id: item.id,
+              section: item.section,
+              prompt: item.prompt,
+              expectedKey: item.key,
+              candidateText: "(No response recorded)",
+              supervisorScore: 0,
+              maxMarks: item.marks
+            }));
         const objResponses = Array.isArray(sub.objectiveResponses) ? sub.objectiveResponses : [];
 
         body.innerHTML = `
@@ -1077,7 +1309,7 @@
 
           <div class="space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <h4 class="font-display font-bold text-base text-purple-950">Part C: Written & Practical Marking (30 Marks)</h4>
+              <h4 class="font-display font-bold text-base text-purple-950">Part C: Staff Responses & Supervisor Marking (30 Marks)</h4>
               <button id="awardFullPartCBtn" type="button" class="no-print text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-300 px-3 py-1.5 rounded-lg hover:bg-emerald-100 cursor-pointer">
                 1-Click Full Marks (30/30)
               </button>
@@ -1095,10 +1327,10 @@
                     </div>
                   </div>
                   <div class="bg-slate-50 rounded-lg p-2.5 text-xs text-slate-800">
-                    <span class="font-bold text-slate-500">Staff Answer:</span> ${item.candidateText}
+                    <span class="font-bold text-slate-600">Staff Typed Answer:</span> ${item.candidateText}
                   </div>
                   <div class="text-[11px] text-purple-900 bg-purple-50/60 rounded-lg px-2.5 py-1.5">
-                    <span class="font-bold">Supervisor Key:</span> ${item.expectedKey}
+                    <span class="font-bold">Supervisor Marking Key:</span> ${item.expectedKey}
                   </div>
                 </div>
               `).join("")}
@@ -1170,6 +1402,7 @@
           const selectedCrit = [];
           body.querySelectorAll(".crit-err-checkbox:checked").forEach(cb => selectedCrit.push(cb.value));
 
+          sub.partCAnswers = partCAnswers;
           sub.partCScore = Number(partCSum.toFixed(2));
           sub.totalScore = Number((Number(sub.partAScore || 0) + Number(sub.partBScore || 0) + sub.partCScore).toFixed(2));
           sub.criticalErrors = selectedCrit;
@@ -1190,11 +1423,11 @@
       function renderAdminQuestionsEditor() {
         const selectEl = document.getElementById("adminPaperSelect");
         const paperId = (selectEl && selectEl.value) || papers[0].id;
-        const paper = papers.find(p => p.id === paperId) || papers[0];
+        const paper = papers.find(p => p.id === paperId && isValidFullPaper(p)) || DEFAULT_PAPER;
         const container = document.getElementById("adminQuestionsEditor");
         const letters = ["A", "B", "C", "D"];
 
-        const allObj = [...(paper.partA || []), ...(paper.partB || [])];
+        const allObj = [...paper.partA, ...paper.partB];
         container.innerHTML = allObj.map((q) => `
           <div class="rounded-xl border border-slate-200 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
             <div class="space-y-1">
@@ -1214,8 +1447,8 @@
           sel.addEventListener("change", async () => {
             const qid = sel.dataset.keyQid;
             const newIdx = parseInt(sel.value, 10);
-            const targetA = (paper.partA || []).find(item => item.id === qid);
-            const targetB = (paper.partB || []).find(item => item.id === qid);
+            const targetA = paper.partA.find(item => item.id === qid);
+            const targetB = paper.partB.find(item => item.id === qid);
             if (targetA) targetA.correctIndex = newIdx;
             if (targetB) targetB.correctIndex = newIdx;
             await savePaperToStore(paper);
@@ -1228,9 +1461,15 @@
         populatePaperDropdowns();
         initFirebase();
 
+        // Automatically resume if the staff member accidentally refreshed mid-exam
+        tryRestoreInterruptedExam();
+
         document.getElementById("startExamBtn").addEventListener("click", beginAssessment);
         document.getElementById("submitAssessmentBtn").addEventListener("click", submitFullAssessment);
-        document.getElementById("returnHomeBtn").addEventListener("click", () => showView("viewLanding"));
+        document.getElementById("returnHomeBtn").addEventListener("click", () => {
+          clearActiveExamState();
+          showView("viewLanding");
+        });
 
         document.getElementById("headerAdminBtn").addEventListener("click", openAdminLoginModal);
         document.getElementById("landingAdminLink").addEventListener("click", openAdminLoginModal);
