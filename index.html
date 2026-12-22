@@ -563,17 +563,26 @@
         );
       }
 
+      // Strict validator: rejects Master Portal branch/panel/supervisor objects
+      function isValidExamSubmission(raw) {
+        if (!raw || typeof raw !== "object") return false;
+        const hasResponses = Array.isArray(raw.objectiveResponses) && raw.objectiveResponses.length > 0;
+        const hasValidExamDate = typeof raw.examDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(raw.examDate);
+        const hasNumericScores = typeof raw.partAScore === "number" && typeof raw.partBScore === "number";
+        return hasResponses || (hasValidExamDate && hasNumericScores);
+      }
+
       function normalizeSubmissionRecord(raw, fallbackId) {
-        if (!raw || typeof raw !== "object") return null;
-        const name = raw.candidateName || raw.staffName || raw.name || raw.candidate;
-        if (!name && !Array.isArray(raw.objectiveResponses) && typeof raw.totalScore === "undefined") return null;
+        if (!isValidExamSubmission(raw)) return null;
+        const name = raw.candidateName || raw.staffName;
+        if (!name) return null;
         return {
           id: raw.id || fallbackId || ("sub_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6)),
-          candidateName: String(name || "Staff Member"),
-          examDate: raw.examDate || raw.date || (raw.submittedAt ? String(raw.submittedAt).slice(0, 10) : "—"),
+          candidateName: String(name),
+          examDate: raw.examDate || (raw.submittedAt ? String(raw.submittedAt).slice(0, 10) : "—"),
           paperId: raw.paperId || DEFAULT_PAPER.id,
           paperTitle: raw.paperTitle || DEFAULT_PAPER.title,
-          submittedAt: raw.submittedAt || raw.createdAt || new Date().toISOString(),
+          submittedAt: raw.submittedAt || new Date().toISOString(),
           durationSeconds: Number(raw.durationSeconds || 0),
           durationFormatted: raw.durationFormatted || formatDuration(Number(raw.durationSeconds || 0)),
           partAScore: Number(raw.partAScore || 0),
@@ -588,33 +597,25 @@
         };
       }
 
-      // Scan ALL localStorage keys so no submission from any earlier code version is ever missed
+      // ONLY read CCR Exam storage keys — never scan Master Portal localStorage keys on yuga146.github.io
       function loadAllLocalSubmissions() {
+        const examKeys = ["dp_ccr_submissions_v3", "dp_ccr_submissions_v2", "dp_ccr_submissions_v1"];
         const map = new Map();
-        try {
-          for (let i = 0; i < localStorage.length; i++) {
-            const key = localStorage.key(i);
-            if (!key || key === STORAGE_KEYS.ACTIVE_EXAM || key === STORAGE_KEYS.PAPERS || key === STORAGE_KEYS.PASSCODE) continue;
-            try {
-              const parsed = JSON.parse(localStorage.getItem(key) || "null");
-              if (Array.isArray(parsed)) {
-                parsed.forEach((item, idx) => {
-                  const norm = normalizeSubmissionRecord(item, `${key}_${idx}`);
-                  if (norm) map.set(norm.id, norm);
-                });
-              } else if (parsed && typeof parsed === "object" && (parsed.candidateName || parsed.staffName || parsed.objectiveResponses)) {
-                const norm = normalizeSubmissionRecord(parsed, key);
+        examKeys.forEach((key) => {
+          try {
+            const parsed = JSON.parse(localStorage.getItem(key) || "[]");
+            if (Array.isArray(parsed)) {
+              parsed.forEach((item, idx) => {
+                const norm = normalizeSubmissionRecord(item, `${key}_${idx}`);
                 if (norm) map.set(norm.id, norm);
-              }
-            } catch (_) {}
-          }
-        } catch (_) {}
+              });
+            }
+          } catch (_) {}
+        });
 
         const merged = Array.from(map.values());
         merged.sort((a, b) => String(b.submittedAt || "").localeCompare(String(a.submittedAt || "")));
-        if (merged.length > 0) {
-          localStorage.setItem(STORAGE_KEYS.SUBMISSIONS, JSON.stringify(merged));
-        }
+        localStorage.setItem(STORAGE_KEYS.SUBMISSIONS, JSON.stringify(merged));
         return merged;
       }
 
@@ -665,8 +666,8 @@
       function mergeIncomingSubmissions(list) {
         if (!Array.isArray(list) || list.length === 0) return;
         const mergedMap = new Map();
-        submissions.forEach(s => { if (s && s.id) mergedMap.set(s.id, s); });
-        list.forEach(s => { if (s && s.id) mergedMap.set(s.id, s); });
+        submissions.forEach(s => { if (isValidExamSubmission(s) && s.id) mergedMap.set(s.id, s); });
+        list.forEach(s => { if (isValidExamSubmission(s) && s.id) mergedMap.set(s.id, s); });
         submissions = Array.from(mergedMap.values());
         submissions.sort((a, b) => String(b.submittedAt || "").localeCompare(String(a.submittedAt || "")));
         localStorage.setItem(STORAGE_KEYS.SUBMISSIONS, JSON.stringify(submissions));
@@ -679,24 +680,19 @@
       function subscribeToCloudData() {
         if (!db) return;
 
-        // Listen to primary collection AND recover from any legacy collection names used earlier
-        const submissionCollections = ["ccr_exam_submissions", "ccr_submissions", "submissions", "exam_submissions"];
-        submissionCollections.forEach((colName) => {
-          db.collection(colName).onSnapshot((snap) => {
-            const incoming = [];
-            snap.forEach((doc) => {
-              const norm = normalizeSubmissionRecord(doc.data(), doc.id);
-              if (norm) incoming.push(norm);
-            });
-            mergeIncomingSubmissions(incoming);
-          }, (err) => console.warn(`Sync notice (${colName}):`, err));
-        });
+        db.collection("ccr_exam_submissions").onSnapshot((snap) => {
+          const incoming = [];
+          snap.forEach((doc) => {
+            const norm = normalizeSubmissionRecord(doc.data(), doc.id);
+            if (norm) incoming.push(norm);
+          });
+          mergeIncomingSubmissions(incoming);
+        }, (err) => console.warn("Submissions sync warning:", err));
 
         db.collection("ccr_exam_papers").onSnapshot((snap) => {
           const validCloudPapers = [];
           snap.forEach((doc) => {
             const candidate = { id: doc.id, ...doc.data() };
-            // CRITICAL: Only accept papers that actually have Part A, Part B, and Part C populated
             if (isValidFullPaper(candidate)) {
               validCloudPapers.push(candidate);
             }
@@ -704,7 +700,6 @@
 
           if (!validCloudPapers.some(p => p.id === DEFAULT_PAPER.id)) {
             validCloudPapers.unshift(DEFAULT_PAPER);
-            // Repair/seed the complete paper into Firestore so empty docs never linger
             db.collection("ccr_exam_papers").doc(DEFAULT_PAPER.id).set(DEFAULT_PAPER).catch(() => {});
           }
 
@@ -722,6 +717,7 @@
       }
 
       async function saveSubmissionToStore(record) {
+        if (!isValidExamSubmission(record)) return;
         const idx = submissions.findIndex(s => s.id === record.id);
         if (idx >= 0) submissions[idx] = record;
         else submissions.unshift(record);
@@ -788,7 +784,6 @@
           const saved = JSON.parse(raw);
           if (!saved || !saved.candidateName || !saved.id) return false;
 
-          // If this exam was already submitted, clear the active draft
           if (submissions.some(s => s.id === saved.id)) {
             clearActiveExamState();
             return false;
@@ -995,7 +990,6 @@
           maxMarks: q.marks
         });
 
-        // Advance saved index immediately so even if user refreshes during the 3.5s feedback, it resumes at the NEXT question
         const nextIndex = currentExam.currentIndex + 1;
         const snapshotCopy = {
           ...currentExam,
@@ -1210,15 +1204,16 @@
       }
 
       function renderSubmissionsTable() {
-        document.getElementById("submissionCountBadge").textContent = `${submissions.length} Record${submissions.length === 1 ? "" : "s"}`;
+        const cleanSubs = submissions.filter(isValidExamSubmission);
+        document.getElementById("submissionCountBadge").textContent = `${cleanSubs.length} Record${cleanSubs.length === 1 ? "" : "s"}`;
         const container = document.getElementById("submissionsTableContainer");
 
-        if (submissions.length === 0) {
+        if (cleanSubs.length === 0) {
           container.innerHTML = `<div class="p-8 text-center text-xs text-slate-500">No candidate submissions recorded yet.</div>`;
           return;
         }
 
-        container.innerHTML = submissions.map(sub => {
+        container.innerHTML = cleanSubs.map(sub => {
           const partA = Number(sub.partAScore || 0);
           const partB = Number(sub.partBScore || 0);
           const partC = Number(sub.partCScore || 0);
@@ -1461,7 +1456,6 @@
         populatePaperDropdowns();
         initFirebase();
 
-        // Automatically resume if the staff member accidentally refreshed mid-exam
         tryRestoreInterruptedExam();
 
         document.getElementById("startExamBtn").addEventListener("click", beginAssessment);
