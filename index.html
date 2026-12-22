@@ -10,6 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
   <style>
     :root {
       --royal-purple: #3B0764;
@@ -316,7 +317,7 @@
             Question Papers & Keys
           </button>
           <button type="button" data-admin-tab="settings" class="admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">
-            Cloud Sync & Security
+            Cloud Sync & History
           </button>
           <button id="exitAdminBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold border border-slate-300 text-slate-700 hover:bg-slate-50 cursor-pointer">
             Exit Admin
@@ -340,12 +341,19 @@
               <p class="text-[11px] uppercase tracking-widest text-amber-300 font-bold">Official Candidate Transcript</p>
               <h3 id="detailCandidateTitle" class="font-display font-extrabold text-lg">—</h3>
             </div>
-            <div class="flex items-center gap-2 no-print">
+            <div class="flex items-center gap-2 flex-wrap no-print">
               <button id="closeDetailBtn" type="button" class="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-bold cursor-pointer">
                 ← All Records
               </button>
-              <button id="printTranscriptBtn" type="button" class="gold-gradient-badge px-3.5 py-1.5 rounded-lg text-xs font-extrabold cursor-pointer">
-                Print / Save PDF
+              <button id="downloadPdfBtn" type="button" class="gold-gradient-badge px-3.5 py-1.5 rounded-lg text-xs font-extrabold cursor-pointer flex items-center gap-1.5 shadow">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                <span>Download Marked PDF</span>
+              </button>
+              <button id="printTranscriptBtn" type="button" class="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-bold cursor-pointer">
+                Print
+              </button>
+              <button id="deleteDetailRecordBtn" type="button" class="px-3 py-1.5 rounded-lg bg-red-600/90 hover:bg-red-600 text-white text-xs font-bold cursor-pointer">
+                Delete
               </button>
             </div>
           </div>
@@ -368,12 +376,33 @@
         </div>
       </div>
 
-      <!-- ADMIN TAB 3: CLOUD SYNC & PASSCODE -->
+      <!-- ADMIN TAB 3: CLOUD SYNC, HISTORY & PASSCODE -->
       <div id="adminTabSettings" class="hidden space-y-5">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="px-6 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                <h3 class="font-display font-bold text-base text-slate-900">Real-Time Cloud Sync History</h3>
+              </div>
+              <p class="text-xs text-slate-500 mt-0.5">Live audit trail of exam starts, submissions, supervisor grades, deletions, and key updates across all devices.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="syncHistoryCountBadge" class="text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 px-3 py-1 rounded-full">0 Events</span>
+              <button id="forceSyncNowBtn" type="button" class="royal-btn text-white font-display font-bold text-xs px-3.5 py-1.5 rounded-xl cursor-pointer">
+                Sync Now
+              </button>
+            </div>
+          </div>
+          <div id="syncHistoryContainer" class="divide-y divide-slate-100 max-h-[380px] overflow-y-auto">
+            <div class="p-6 text-center text-xs text-slate-500">Listening for real-time cloud events...</div>
+          </div>
+        </div>
+
         <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-5">
           <div>
-            <h3 class="font-display font-bold text-base text-slate-900">Firebase Cloud Firestore Sync</h3>
-            <p class="text-xs text-slate-600 mt-1">Connected to project <strong class="text-purple-950">dr-prevents-ccr-exam</strong>. All staff submissions, Part C grades, and PIN updates sync automatically across all devices.</p>
+            <h3 class="font-display font-bold text-base text-slate-900">Firebase Cloud Firestore Connection</h3>
+            <p class="text-xs text-slate-600 mt-1">Connected to project <strong class="text-purple-950">dr-prevents-ccr-exam</strong>. All staff submissions, Part C grades, sync history, and PIN updates sync in real time.</p>
           </div>
 
           <div class="border-t border-slate-100 pt-5 space-y-3 max-w-md">
@@ -409,7 +438,7 @@
         </div>
 
         <p class="text-xs text-slate-600 leading-relaxed">
-          Enter the supervisor PIN or passcode to grade Part C responses, inspect candidate transcripts, and manage answer keys.
+          Enter the supervisor PIN or passcode to grade Part C responses, download marked PDFs, and manage records.
         </p>
 
         <div>
@@ -429,6 +458,48 @@
       </div>
     </div>
   </div>
+
+  <!-- ==================== PIN-PROTECTED DELETE CONFIRMATION MODAL ==================== -->
+  <div id="deleteConfirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/65 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-red-200 overflow-hidden">
+      <div class="bg-red-50 px-6 py-4 border-b border-red-100 flex items-center justify-between">
+        <div>
+          <p class="text-[10px] font-extrabold uppercase tracking-widest text-red-700">Permanent Action · PIN Required</p>
+          <h3 class="font-display font-extrabold text-lg text-red-950">Delete Staff Test History</h3>
+        </div>
+        <button id="closeDeleteModalX" type="button" class="text-slate-400 hover:text-slate-700 p-1 cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-4">
+        <p id="deleteTargetSummary" class="text-xs text-slate-700 leading-relaxed bg-slate-50 p-3 rounded-xl border border-slate-200">
+          Are you sure you want to delete this test record?
+        </p>
+
+        <div>
+          <label for="deletePinInput" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+            Enter Supervisor PIN to Confirm Delete <span class="text-red-600">*</span>
+          </label>
+          <input id="deletePinInput" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Enter supervisor PIN"
+            class="w-full rounded-xl border-2 border-red-300 px-4 py-3 text-sm font-semibold text-slate-900 focus:outline-none focus:border-red-600" />
+          <p id="deletePinError" class="hidden text-xs font-bold text-red-600 mt-2">Incorrect supervisor PIN. Record was not deleted.</p>
+        </div>
+
+        <div class="flex items-center justify-end gap-2.5 pt-2">
+          <button id="cancelDeleteModalBtn" type="button" class="px-4 py-2.5 rounded-xl border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-50 cursor-pointer">
+            Cancel
+          </button>
+          <button id="confirmDeleteRecordBtn" type="button" class="bg-red-600 hover:bg-red-700 text-white font-display font-bold text-xs px-5 py-2.5 rounded-xl shadow cursor-pointer">
+            Verify PIN & Delete
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HIDDEN CONTAINER FOR PDF EXPORT GENERATION -->
+  <div id="pdfExportContainer" class="hidden"></div>
 
   <!-- ==================== APPLICATION SCRIPT ==================== -->
   <script>
@@ -551,8 +622,18 @@
         SUBMISSIONS: "dp_ccr_submissions_v3",
         PAPERS: "dp_ccr_papers_v3",
         PASSCODE: "dp_ccr_admin_passcode_v3",
-        ACTIVE_EXAM: "dp_ccr_active_exam_state_v1"
+        ACTIVE_EXAM: "dp_ccr_active_exam_state_v1",
+        SYNC_HISTORY: "dp_ccr_sync_history_v1"
       };
+
+      function getDeviceLabel() {
+        const ua = navigator.userAgent || "";
+        if (/Android/i.test(ua)) return "Android Mobile";
+        if (/iPhone|iPad/i.test(ua)) return "iOS Device";
+        if (/Windows/i.test(ua)) return "Windows PC";
+        if (/Mac/i.test(ua)) return "Mac Desktop";
+        return "Clinic Browser";
+      }
 
       function isValidFullPaper(p) {
         return Boolean(
@@ -563,7 +644,6 @@
         );
       }
 
-      // Strict validator: rejects Master Portal branch/panel/supervisor objects
       function isValidExamSubmission(raw) {
         if (!raw || typeof raw !== "object") return false;
         const hasResponses = Array.isArray(raw.objectiveResponses) && raw.objectiveResponses.length > 0;
@@ -597,7 +677,6 @@
         };
       }
 
-      // ONLY read CCR Exam storage keys — never scan Master Portal localStorage keys on yuga146.github.io
       function loadAllLocalSubmissions() {
         const examKeys = ["dp_ccr_submissions_v3", "dp_ccr_submissions_v2", "dp_ccr_submissions_v1"];
         const map = new Map();
@@ -634,11 +713,100 @@
 
       let papers = loadValidPapers();
       let submissions = loadAllLocalSubmissions();
+      let syncHistory = JSON.parse(localStorage.getItem(STORAGE_KEYS.SYNC_HISTORY) || "[]");
+      if (!Array.isArray(syncHistory)) syncHistory = [];
       let adminPasscode = (localStorage.getItem(STORAGE_KEYS.PASSCODE) || "").trim() || "admin123";
 
       let currentExam = null;
       let timerInterval = null;
       let activeSubmissionDetailId = null;
+      let pendingDeleteSubmissionId = null;
+
+      // ==================== REAL-TIME SYNC HISTORY ENGINE ====================
+      async function recordSyncEvent(eventType, actor, details) {
+        const entry = {
+          id: "sync_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+          timestamp: new Date().toISOString(),
+          eventType: eventType,
+          actor: actor || "System",
+          details: details || "",
+          device: getDeviceLabel()
+        };
+
+        syncHistory.unshift(entry);
+        if (syncHistory.length > 100) syncHistory = syncHistory.slice(0, 100);
+        localStorage.setItem(STORAGE_KEYS.SYNC_HISTORY, JSON.stringify(syncHistory));
+        renderSyncHistory();
+
+        if (db) {
+          try {
+            await db.collection("ccr_exam_sync_history").doc(entry.id).set(entry);
+          } catch (err) {
+            console.warn("Sync history cloud write skipped:", err);
+          }
+        }
+      }
+
+      function formatSyncTime(isoStr) {
+        try {
+          const d = new Date(isoStr);
+          return d.toLocaleString("en-MY", {
+            day: "2-digit",
+            month: "short",
+            year: "numeric",
+            hour: "2-digit",
+            minute: "2-digit",
+            second: "2-digit"
+          });
+        } catch (_) {
+          return isoStr || "—";
+        }
+      }
+
+      function renderSyncHistory() {
+        const badge = document.getElementById("syncHistoryCountBadge");
+        const container = document.getElementById("syncHistoryContainer");
+        if (!badge || !container) return;
+
+        badge.textContent = `${syncHistory.length} Event${syncHistory.length === 1 ? "" : "s"}`;
+
+        if (syncHistory.length === 0) {
+          container.innerHTML = `<div class="p-6 text-center text-xs text-slate-500">No cloud sync events recorded yet. Click "Sync Now" to verify live connection.</div>`;
+          return;
+        }
+
+        const typeColors = {
+          "EXAM_SUBMITTED": "bg-emerald-100 text-emerald-800 border-emerald-200",
+          "GRADES_SAVED": "bg-purple-100 text-purple-900 border-purple-200",
+          "RECORD_DELETED": "bg-red-100 text-red-800 border-red-200",
+          "PDF_DOWNLOADED": "bg-indigo-100 text-indigo-800 border-indigo-200",
+          "EXAM_STARTED": "bg-blue-100 text-blue-800 border-blue-200",
+          "KEY_UPDATED": "bg-amber-100 text-amber-900 border-amber-200",
+          "PIN_UPDATED": "bg-red-100 text-red-800 border-red-200",
+          "CLOUD_SYNC": "bg-slate-100 text-slate-800 border-slate-200"
+        };
+
+        container.innerHTML = syncHistory.slice(0, 50).map(ev => {
+          const badgeStyle = typeColors[ev.eventType] || "bg-slate-100 text-slate-800 border-slate-200";
+          const label = (ev.eventType || "SYNC").replace(/_/g, " ");
+          return `
+            <div class="px-6 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs hover:bg-slate-50/70">
+              <div class="space-y-1">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="font-bold px-2 py-0.5 rounded-md border text-[10px] uppercase tracking-wider ${badgeStyle}">${label}</span>
+                  <span class="font-bold text-slate-900">${ev.actor || "System"}</span>
+                  <span class="text-slate-400">·</span>
+                  <span class="text-slate-500">${ev.device || "Browser"}</span>
+                </div>
+                <p class="text-slate-700">${ev.details || ""}</p>
+              </div>
+              <div class="text-[11px] font-mono text-slate-500 shrink-0">
+                ${formatSyncTime(ev.timestamp)}
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
 
       function initFirebase() {
         const badge = document.getElementById('cloudStatusBadge');
@@ -714,6 +882,24 @@
             localStorage.setItem(STORAGE_KEYS.PASSCODE, adminPasscode);
           }
         }, (err) => console.warn("Settings sync warning:", err));
+
+        db.collection("ccr_exam_sync_history").onSnapshot((snap) => {
+          const cloudEvents = [];
+          snap.forEach((doc) => {
+            const d = doc.data();
+            if (d && d.timestamp) cloudEvents.push({ id: doc.id, ...d });
+          });
+          if (cloudEvents.length > 0) {
+            const map = new Map();
+            syncHistory.forEach(e => { if (e && e.id) map.set(e.id, e); });
+            cloudEvents.forEach(e => { if (e && e.id) map.set(e.id, e); });
+            syncHistory = Array.from(map.values());
+            syncHistory.sort((a, b) => String(b.timestamp || "").localeCompare(String(a.timestamp || "")));
+            if (syncHistory.length > 100) syncHistory = syncHistory.slice(0, 100);
+            localStorage.setItem(STORAGE_KEYS.SYNC_HISTORY, JSON.stringify(syncHistory));
+            renderSyncHistory();
+          }
+        }, (err) => console.warn("Sync history listener warning:", err));
       }
 
       async function saveSubmissionToStore(record) {
@@ -729,6 +915,36 @@
           } catch (err) {
             console.error("Cloud write failed (saved locally):", err);
           }
+        }
+      }
+
+      async function deleteSubmissionFromStore(subId) {
+        const target = submissions.find(s => s.id === subId);
+        submissions = submissions.filter(s => s.id !== subId);
+        ["dp_ccr_submissions_v3", "dp_ccr_submissions_v2", "dp_ccr_submissions_v1"].forEach((key) => {
+          try {
+            const arr = JSON.parse(localStorage.getItem(key) || "[]");
+            if (Array.isArray(arr)) {
+              localStorage.setItem(key, JSON.stringify(arr.filter(x => x && x.id !== subId)));
+            }
+          } catch (_) {}
+        });
+        localStorage.setItem(STORAGE_KEYS.SUBMISSIONS, JSON.stringify(submissions));
+
+        if (db) {
+          try {
+            await db.collection("ccr_exam_submissions").doc(subId).delete();
+          } catch (err) {
+            console.warn("Cloud delete warning:", err);
+          }
+        }
+
+        if (target) {
+          await recordSyncEvent(
+            "RECORD_DELETED",
+            "Supervisor",
+            `Deleted test record for ${target.candidateName} (${target.examDate} · Score ${Number(target.totalScore || 0).toFixed(2)}/100)`
+          );
         }
       }
 
@@ -748,7 +964,7 @@
         }
       }
 
-      // ==================== ACTIVE EXAM PERSISTENCE (ACCIDENTAL REFRESH RECOVERY) ====================
+      // ==================== ACTIVE EXAM PERSISTENCE ====================
       function persistActiveExamState() {
         if (!currentExam) {
           localStorage.removeItem(STORAGE_KEYS.ACTIVE_EXAM);
@@ -926,6 +1142,8 @@
         };
 
         persistActiveExamState();
+        recordSyncEvent("EXAM_STARTED", name, `Started official assessment (${examDate})`);
+
         document.getElementById("objCandidateLabel").textContent = `Candidate: ${name}`;
         document.getElementById("timerDisplay").textContent = "00:00";
         startTimer();
@@ -1139,6 +1357,11 @@
         };
 
         await saveSubmissionToStore(record);
+        await recordSyncEvent(
+          "EXAM_SUBMITTED",
+          record.candidateName,
+          `Submitted full exam (Auto A+B: ${objTotal.toFixed(2)}/70.00 · Duration: ${record.durationFormatted})`
+        );
         clearActiveExamState();
 
         document.getElementById("doneName").textContent = record.candidateName;
@@ -1149,7 +1372,170 @@
         showView("viewComplete");
       }
 
-      // 8. ADMIN PORTAL & SUPERVISOR GRADING
+      // ==================== PIN-PROTECTED DELETE FLOW ====================
+      function openDeleteConfirmModal(subId) {
+        const sub = submissions.find(s => s.id === subId);
+        if (!sub) return;
+        pendingDeleteSubmissionId = subId;
+        document.getElementById("deleteTargetSummary").innerHTML =
+          `You are about to permanently delete <strong>${sub.candidateName}</strong>'s test record (Date: <strong>${sub.examDate}</strong> · Total: <strong>${Number(sub.totalScore || 0).toFixed(2)}/100</strong>).`;
+        document.getElementById("deletePinInput").value = "";
+        document.getElementById("deletePinError").classList.add("hidden");
+        const modal = document.getElementById("deleteConfirmModal");
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+        setTimeout(() => document.getElementById("deletePinInput").focus(), 50);
+      }
+
+      function closeDeleteConfirmModal() {
+        pendingDeleteSubmissionId = null;
+        const modal = document.getElementById("deleteConfirmModal");
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+      }
+
+      async function executeConfirmedDelete() {
+        if (!pendingDeleteSubmissionId) return;
+        const rawPin = document.getElementById("deletePinInput").value.trim();
+        const stored = (adminPasscode || "admin123").trim();
+        const isMatch = rawPin === stored || (stored === "admin123" && rawPin.toLowerCase() === "admin123");
+
+        if (!isMatch) {
+          document.getElementById("deletePinError").classList.remove("hidden");
+          return;
+        }
+
+        const targetId = pendingDeleteSubmissionId;
+        closeDeleteConfirmModal();
+        await deleteSubmissionFromStore(targetId);
+
+        if (activeSubmissionDetailId === targetId) {
+          activeSubmissionDetailId = null;
+          document.getElementById("transcriptDetailCard").classList.add("hidden");
+          document.getElementById("submissionsListCard").classList.remove("hidden");
+        }
+        renderSubmissionsTable();
+      }
+
+      // ==================== EXPORT MARKED EXAM PAPER AS PDF ====================
+      async function downloadMarkedExamPdf(subId) {
+        const sub = submissions.find(s => s.id === subId);
+        if (!sub) return;
+
+        const letters = ["A", "B", "C", "D"];
+        const hasCrit = Array.isArray(sub.criticalErrors) && sub.criticalErrors.length > 0;
+        const finalVerdict = hasCrit ? "FAIL (CRITICAL ERROR)" : (sub.status || "Pending Supervisor Review");
+        const partA = Number(sub.partAScore || 0).toFixed(2);
+        const partB = Number(sub.partBScore || 0).toFixed(2);
+        const partC = Number(sub.partCScore || 0).toFixed(2);
+        const grand = Number(sub.totalScore || 0).toFixed(2);
+
+        const partCAnswers = Array.isArray(sub.partCAnswers) ? sub.partCAnswers : [];
+        const objResponses = Array.isArray(sub.objectiveResponses) ? sub.objectiveResponses : [];
+
+        const htmlContent = `
+          <div style="font-family: Arial, Helvetica, sans-serif; color: #1E1B24; padding: 18px; line-height: 1.45;">
+            <div style="background: #3B0764; color: #FFFFFF; padding: 16px 20px; border-radius: 10px; border-bottom: 4px solid #D4AF37; margin-bottom: 16px;">
+              <div style="font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase; color: #F3E5AB; font-weight: bold;">
+                Klinik Dr. Prevents 24 Jam · Official Marked Assessment Paper
+              </div>
+              <div style="font-size: 18px; font-weight: bold; margin-top: 4px;">
+                CCR New Staff Competency Transcript
+              </div>
+            </div>
+
+            <table style="width: 100%; border-collapse: collapse; margin-bottom: 14px; font-size: 12px;">
+              <tr>
+                <td style="padding: 8px; border: 1px solid #CBD5E1; background: #FAF8F5;"><strong>Staff Name:</strong> ${sub.candidateName}</td>
+                <td style="padding: 8px; border: 1px solid #CBD5E1; background: #FAF8F5;"><strong>Assessment Date:</strong> ${sub.examDate}</td>
+              </tr>
+              <tr>
+                <td style="padding: 8px; border: 1px solid #CBD5E1;"><strong>Duration Taken:</strong> ${sub.durationFormatted}</td>
+                <td style="padding: 8px; border: 1px solid #CBD5E1;"><strong>Official Result:</strong> <span style="font-weight: bold; color: ${finalVerdict === 'PASS' ? '#047857' : '#B91C1C'};">${finalVerdict}</span></td>
+              </tr>
+            </table>
+
+            <table style="width: 100%; border-collapse: collapse; margin-bottom: 16px; text-align: center; font-size: 12px;">
+              <tr style="background: #F3E8FF; color: #3B0764; font-weight: bold;">
+                <td style="padding: 8px; border: 1px solid #CBD5E1;">Part A (30.00)</td>
+                <td style="padding: 8px; border: 1px solid #CBD5E1;">Part B (40.00)</td>
+                <td style="padding: 8px; border: 1px solid #CBD5E1;">Part C (30.00)</td>
+                <td style="padding: 8px; border: 1px solid #CBD5E1; background: #3B0764; color: #F3E5AB;">FINAL TOTAL (100.00)</td>
+              </tr>
+              <tr style="font-size: 14px; font-weight: bold;">
+                <td style="padding: 10px; border: 1px solid #CBD5E1;">${partA}</td>
+                <td style="padding: 10px; border: 1px solid #CBD5E1;">${partB}</td>
+                <td style="padding: 10px; border: 1px solid #CBD5E1;">${partC}</td>
+                <td style="padding: 10px; border: 1px solid #CBD5E1; color: #3B0764;">${grand} / 100</td>
+              </tr>
+            </table>
+
+            ${sub.supervisorRemarks ? `
+              <div style="padding: 10px 12px; border: 1px solid #CBD5E1; background: #F8FAFC; border-radius: 6px; font-size: 11px; margin-bottom: 14px;">
+                <strong>Supervisor Remarks:</strong> ${sub.supervisorRemarks}
+              </div>
+            ` : ""}
+
+            ${hasCrit ? `
+              <div style="padding: 10px 12px; border: 1px solid #FCA5A5; background: #FEF2F2; color: #991B1B; border-radius: 6px; font-size: 11px; margin-bottom: 14px;">
+                <strong>Critical Errors Flagged:</strong> ${sub.criticalErrors.join("; ")}
+              </div>
+            ` : ""}
+
+            <h3 style="font-size: 13px; color: #3B0764; border-bottom: 2px solid #D4AF37; padding-bottom: 4px; margin: 16px 0 8px 0;">
+              Part C: Written & Practical Responses (Supervisor Marked)
+            </h3>
+            ${partCAnswers.map(item => `
+              <div style="border: 1px solid #E2E8F0; border-radius: 6px; padding: 8px 10px; margin-bottom: 8px; font-size: 11px; page-break-inside: avoid;">
+                <div style="display: flex; justify-content: space-between; font-weight: bold; color: #0F172A;">
+                  <span>${item.prompt}</span>
+                  <span style="color: #3B0764;">[${Number(item.supervisorScore || 0).toFixed(2)} / ${Number(item.maxMarks || 1).toFixed(2)}]</span>
+                </div>
+                <div style="margin-top: 4px; color: #1E293B;"><strong>Staff Answer:</strong> ${item.candidateText}</div>
+                <div style="margin-top: 3px; color: #581C87; font-size: 10px;"><strong>Marking Key:</strong> ${item.expectedKey}</div>
+              </div>
+            `).join("")}
+
+            <h3 style="font-size: 13px; color: #3B0764; border-bottom: 2px solid #D4AF37; padding-bottom: 4px; margin: 18px 0 8px 0;">
+              Parts A & B: Objective Assessment Audit Log
+            </h3>
+            ${objResponses.map(r => `
+              <div style="border: 1px solid #E2E8F0; background: ${r.isCorrect ? '#FFFFFF' : '#FEF2F2'}; border-radius: 6px; padding: 7px 10px; margin-bottom: 6px; font-size: 10.5px; page-break-inside: avoid;">
+                <div style="display: flex; justify-content: space-between; font-weight: bold;">
+                  <span>${r.prompt}</span>
+                  <span style="color: ${r.isCorrect ? '#047857' : '#B91C1C'};">[${Number(r.marksAwarded || 0).toFixed(2)} / ${Number(r.maxMarks || 0).toFixed(2)}]</span>
+                </div>
+                <div style="margin-top: 3px;">
+                  Staff Selected: <strong>${letters[r.selectedIndex]}) ${r.options[r.selectedIndex]}</strong>
+                  ${!r.isCorrect ? ` | Correct Answer: <strong style="color: #047857;">${letters[r.correctIndex]}) ${r.options[r.correctIndex]}</strong>` : ''}
+                </div>
+              </div>
+            `).join("")}
+          </div>
+        `;
+
+        const safeName = String(sub.candidateName || "Staff").replace(/[^a-zA-Z0-9_-]+/g, "_");
+        const filename = `${safeName}_CCR_Marked_Exam_${sub.examDate || "2026"}.pdf`;
+
+        const wrapper = document.createElement("div");
+        wrapper.innerHTML = htmlContent;
+
+        if (window.html2pdf) {
+          const opt = {
+            margin: [10, 10, 10, 10],
+            filename: filename,
+            image: { type: "jpeg", quality: 0.96 },
+            html2canvas: { scale: 2, useCORS: true },
+            jsPDF: { unit: "mm", format: "a4", orientation: "portrait" }
+          };
+          await html2pdf().set(opt).from(wrapper).save();
+          await recordSyncEvent("PDF_DOWNLOADED", "Supervisor", `Downloaded marked exam PDF (${filename})`);
+        } else {
+          window.print();
+        }
+      }
+
+      // ==================== ADMIN PORTAL & SUPERVISOR GRADING ====================
       function openAdminLoginModal() {
         const modal = document.getElementById("adminLoginModal");
         const input = document.getElementById("adminPasscodeInput");
@@ -1188,6 +1574,7 @@
         document.getElementById("transcriptDetailCard").classList.add("hidden");
         try { renderSubmissionsTable(); } catch (e) { console.error("Table render warning:", e); }
         try { renderAdminQuestionsEditor(); } catch (e) { console.error("Editor render warning:", e); }
+        try { renderSyncHistory(); } catch (e) { console.error("Sync history render warning:", e); }
       }
 
       function switchAdminTab(tabName) {
@@ -1201,6 +1588,7 @@
         document.getElementById("adminTabSubmissions").classList.toggle("hidden", tabName !== "submissions");
         document.getElementById("adminTabPapers").classList.toggle("hidden", tabName !== "papers");
         document.getElementById("adminTabSettings").classList.toggle("hidden", tabName !== "settings");
+        if (tabName === "settings") renderSyncHistory();
       }
 
       function renderSubmissionsTable() {
@@ -1240,13 +1628,19 @@
                   Date: <strong>${sub.examDate || "—"}</strong> · Duration: <strong>${sub.durationFormatted || "—"}</strong> · Auto (A+B): <strong>${(partA + partB).toFixed(2)}/70</strong> · Part C: <strong>${partC.toFixed(2)}/30</strong>
                 </p>
               </div>
-              <div class="flex items-center gap-3">
-                <div class="text-right">
+              <div class="flex items-center gap-2.5 flex-wrap">
+                <div class="text-right mr-1">
                   <p class="text-[10px] uppercase font-bold text-slate-400">Final Total</p>
                   <p class="font-display font-extrabold text-base text-purple-950">${total.toFixed(2)} / 100</p>
                 </div>
-                <button type="button" data-open-sub="${sub.id}" class="royal-btn text-white font-display font-bold text-xs px-4 py-2 rounded-xl cursor-pointer">
+                <button type="button" data-open-sub="${sub.id}" class="royal-btn text-white font-display font-bold text-xs px-3.5 py-2 rounded-xl cursor-pointer">
                   Open & Grade
+                </button>
+                <button type="button" data-pdf-sub="${sub.id}" title="Download Marked PDF" class="px-3 py-2 rounded-xl border border-purple-200 bg-purple-50 hover:bg-purple-100 text-purple-950 font-display font-bold text-xs cursor-pointer">
+                  PDF
+                </button>
+                <button type="button" data-del-sub="${sub.id}" title="Delete Test Record (PIN Required)" class="px-3 py-2 rounded-xl border border-red-200 bg-red-50 hover:bg-red-100 text-red-700 font-display font-bold text-xs cursor-pointer">
+                  Delete
                 </button>
               </div>
             </div>
@@ -1255,6 +1649,12 @@
 
         container.querySelectorAll("button[data-open-sub]").forEach(btn => {
           btn.addEventListener("click", () => openTranscriptDetail(btn.dataset.openSub));
+        });
+        container.querySelectorAll("button[data-pdf-sub]").forEach(btn => {
+          btn.addEventListener("click", () => downloadMarkedExamPdf(btn.dataset.pdfSub));
+        });
+        container.querySelectorAll("button[data-del-sub]").forEach(btn => {
+          btn.addEventListener("click", () => openDeleteConfirmModal(btn.dataset.delSub));
         });
       }
 
@@ -1351,7 +1751,10 @@
             <label class="block text-xs font-bold text-slate-700">Supervisor Remarks</label>
             <textarea id="supervisorRemarksInput" rows="2" placeholder="Optional feedback for HR / training record..."
               class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-xs">${sub.supervisorRemarks || ""}</textarea>
-            <div class="flex items-center justify-end gap-3">
+            <div class="flex flex-wrap items-center justify-end gap-3">
+              <button id="saveAndDownloadPdfBtn" type="button" class="gold-gradient-badge font-display font-extrabold text-xs px-5 py-3 rounded-xl shadow cursor-pointer">
+                Save Grades & Download PDF
+              </button>
               <button id="saveGradesBtn" type="button" class="royal-btn text-white font-display font-bold text-xs px-6 py-3 rounded-xl shadow cursor-pointer">
                 Save Official Grades & Sync
               </button>
@@ -1385,7 +1788,7 @@
           });
         });
 
-        document.getElementById("saveGradesBtn").addEventListener("click", async () => {
+        async function persistGradesHelper(andDownloadPdf) {
           let partCSum = 0;
           body.querySelectorAll("input[data-partc-score-idx]").forEach((inp) => {
             const idx = parseInt(inp.dataset.partcScoreIdx, 10);
@@ -1410,9 +1813,22 @@
           }
 
           await saveSubmissionToStore(sub);
-          alert("Official grades saved and synced!");
+          await recordSyncEvent(
+            "GRADES_SAVED",
+            "Supervisor",
+            `Graded ${sub.candidateName}: Part C ${sub.partCScore.toFixed(2)}/30 · Final Total ${sub.totalScore.toFixed(2)}/100 (${sub.status})`
+          );
+
           openTranscriptDetail(sub.id);
-        });
+          if (andDownloadPdf) {
+            await downloadMarkedExamPdf(sub.id);
+          } else {
+            alert("Official grades saved and synced!");
+          }
+        }
+
+        document.getElementById("saveGradesBtn").addEventListener("click", () => persistGradesHelper(false));
+        document.getElementById("saveAndDownloadPdfBtn").addEventListener("click", () => persistGradesHelper(true));
       }
 
       function renderAdminQuestionsEditor() {
@@ -1447,6 +1863,7 @@
             if (targetA) targetA.correctIndex = newIdx;
             if (targetB) targetB.correctIndex = newIdx;
             await savePaperToStore(paper);
+            await recordSyncEvent("KEY_UPDATED", "Supervisor", `Updated answer key for ${qid} to Option ${letters[newIdx]}`);
           });
         });
       }
@@ -1474,6 +1891,13 @@
           if (e.key === "Enter") verifyAdminPasscode();
         });
 
+        document.getElementById("closeDeleteModalX").addEventListener("click", closeDeleteConfirmModal);
+        document.getElementById("cancelDeleteModalBtn").addEventListener("click", closeDeleteConfirmModal);
+        document.getElementById("confirmDeleteRecordBtn").addEventListener("click", executeConfirmedDelete);
+        document.getElementById("deletePinInput").addEventListener("keydown", (e) => {
+          if (e.key === "Enter") executeConfirmedDelete();
+        });
+
         document.getElementById("exitAdminBtn").addEventListener("click", () => showView("viewLanding"));
         document.querySelectorAll(".admin-tab-btn").forEach(btn => {
           btn.addEventListener("click", () => switchAdminTab(btn.dataset.adminTab));
@@ -1484,8 +1908,26 @@
           document.getElementById("submissionsListCard").classList.remove("hidden");
           renderSubmissionsTable();
         });
+        document.getElementById("downloadPdfBtn").addEventListener("click", () => {
+          if (activeSubmissionDetailId) downloadMarkedExamPdf(activeSubmissionDetailId);
+        });
         document.getElementById("printTranscriptBtn").addEventListener("click", () => window.print());
+        document.getElementById("deleteDetailRecordBtn").addEventListener("click", () => {
+          if (activeSubmissionDetailId) openDeleteConfirmModal(activeSubmissionDetailId);
+        });
         document.getElementById("adminPaperSelect").addEventListener("change", renderAdminQuestionsEditor);
+
+        document.getElementById("forceSyncNowBtn").addEventListener("click", async () => {
+          const validSubs = submissions.filter(isValidExamSubmission);
+          for (const sub of validSubs) {
+            await saveSubmissionToStore(sub);
+          }
+          await recordSyncEvent(
+            "CLOUD_SYNC",
+            "Supervisor",
+            `Manual cloud sync completed (${validSubs.length} valid exam record${validSubs.length === 1 ? "" : "s"} verified)`
+          );
+        });
 
         document.getElementById("savePasscodeBtn").addEventListener("click", async () => {
           const val = document.getElementById("newAdminPasscodeInput").value.trim();
@@ -1505,6 +1947,7 @@
               console.warn("Settings cloud save warning:", err);
             }
           }
+          await recordSyncEvent("PIN_UPDATED", "Supervisor", "Supervisor Admin PIN updated & synced across devices");
           document.getElementById("newAdminPasscodeInput").value = "";
           const msg = document.getElementById("passcodeSaveMsg");
           msg.classList.remove("hidden");
