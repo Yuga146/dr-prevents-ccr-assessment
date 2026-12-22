@@ -91,7 +91,7 @@
         </div>
 
         <!-- Supervisor Notification Bell (Visible when Yuga or Sandhhya is logged in) -->
-        <button id="notifBellBtn" type="button" class="hidden relative p-2 rounded-xl bg-white/10 hover:bg-white/20 border border-amber-300/40 text-amber-200 transition cursor-pointer" title="Exam Approval Requests">
+        <button id="notifBellBtn" type="button" class="hidden relative p-2 rounded-xl bg-white/10 hover:bg-white/20 border border-amber-300/40 text-amber-200 transition cursor-pointer" title="Supervisor Alerts & Approval Inbox">
           <svg id="bellIcon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
           </svg>
@@ -111,9 +111,20 @@
     </div>
   </header>
 
+  <!-- LIVE SUPERVISOR TOAST BANNER (FOR EXIT / RESUME / CONTINUE EVENTS) -->
+  <div id="supervisorToastBanner" class="hidden fixed bottom-5 right-5 z-50 max-w-sm bg-[#2E064F] text-white border-2 border-amber-400 rounded-2xl p-4 shadow-2xl no-print">
+    <div class="flex items-start justify-between gap-3">
+      <div>
+        <p class="text-[10px] font-extrabold uppercase tracking-widest text-amber-300">🔔 Live Staff Activity Alert</p>
+        <p id="supervisorToastText" class="text-xs font-semibold text-white mt-1 leading-relaxed"></p>
+      </div>
+      <button id="closeToastBtn" type="button" class="text-amber-200 hover:text-white font-bold text-base leading-none cursor-pointer">×</button>
+    </div>
+  </div>
+
   <!-- SESSION RESTORED NOTICE BANNER -->
   <div id="resumeBanner" class="hidden bg-amber-50 border-b border-amber-300 px-4 py-2.5 text-center text-xs font-semibold text-amber-950 no-print">
-    Saved progress found — your assessment has automatically resumed right where you left off.
+    Saved progress found — your assessment and paused timer have automatically resumed right where you left off.
   </div>
 
   <!-- MAIN CONTENT CONTAINER -->
@@ -212,8 +223,8 @@
 
             <div class="bg-purple-950/5 rounded-xl p-3.5 border border-purple-900/10 text-xs text-slate-700 space-y-1.5">
               <p><strong class="text-purple-950">1. Supervisor Approval:</strong> Clicking Start sends a live approval notification to Yuga & Sandhhya to assign your paper.</p>
-              <p><strong class="text-purple-950">2. Exit & Save Anytime:</strong> Use the <em>Exit & Save</em> button during the exam to pause and resume later under your name.</p>
-              <p><strong class="text-purple-950">3. Practical Break Before Part C:</strong> Part C pauses until your supervisor is physically beside you to observe.</p>
+              <p><strong class="text-purple-950">2. Exit & Save Anytime:</strong> Pressing <em>Exit & Save</em> pauses your exam & timer immediately and notifies your supervisor.</p>
+              <p><strong class="text-purple-950">3. Practical Checkpoint:</strong> Any practical section requiring a supervisor pauses automatically until your supervisor is beside you.</p>
             </div>
           </div>
         </div>
@@ -292,28 +303,28 @@
       </div>
     </section>
 
-    <!-- ==================== VIEW 2B: SUPERVISOR PRACTICAL BREAK BEFORE PART C ==================== -->
-    <section id="viewPartCBreak" class="hidden max-w-xl mx-auto">
+    <!-- ==================== VIEW 2B: SUPERVISOR PRACTICAL CHECKPOINT SCREEN ==================== -->
+    <section id="viewSupervisorCheckpoint" class="hidden max-w-xl mx-auto">
       <div class="bg-white rounded-2xl shadow-lg border-2 border-amber-400 p-8 text-center space-y-5">
         <div class="w-16 h-16 mx-auto rounded-2xl bg-purple-100 border border-purple-300 flex items-center justify-center text-3xl">
           🧑‍⚕️
         </div>
         <div class="space-y-2">
-          <span class="px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-extrabold uppercase">Supervisor Practical Checkpoint</span>
-          <h2 class="font-display font-extrabold text-2xl text-slate-900">Break Before Part C (Practical Assessment)</h2>
-          <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
-            You have completed <strong>Part A</strong> and <strong>Part B</strong>. Part C includes live practical demonstrations that must be performed <strong>physically in front of your supervisor (Yuga or Sandhhya)</strong>.
+          <span class="px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-extrabold uppercase">Supervisor Presence Required</span>
+          <h2 id="checkpointTitle" class="font-display font-extrabold text-2xl text-slate-900">Waiting for Supervisor — Practical Section</h2>
+          <p id="checkpointDesc" class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+            The upcoming section contains <strong>practical questions that require a supervisor to be physically beside you</strong> to observe and ask questions.
           </p>
           <div class="bg-purple-50 border border-purple-200 rounded-xl p-3.5 text-xs text-purple-950 font-semibold">
-            Please inform your supervisor now. Once your supervisor is beside you to observe and ask the Part C questions, press <strong>Continue to Part C</strong> below.
+            Please inform your supervisor now. Press <strong>Continue</strong> only when your supervisor is physically present with you.
           </div>
         </div>
         <div class="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
-          <button id="breakExitSaveBtn" type="button" class="w-full sm:w-auto px-5 py-3 rounded-xl border border-slate-300 text-slate-700 font-bold text-xs hover:bg-slate-50 cursor-pointer">
-            💾 Exit & Save for Later
+          <button id="checkpointExitSaveBtn" type="button" class="w-full sm:w-auto px-5 py-3 rounded-xl border border-slate-300 text-slate-700 font-bold text-xs hover:bg-slate-50 cursor-pointer">
+            💾 Exit & Save (Pause Timer)
           </button>
-          <button id="continuePartCBtn" type="button" class="w-full sm:w-auto royal-btn text-white font-display font-bold text-sm px-6 py-3 rounded-xl shadow-md cursor-pointer">
-            Supervisor Arrived — Continue to Part C →
+          <button id="checkpointContinueBtn" type="button" class="w-full sm:w-auto royal-btn text-white font-display font-bold text-sm px-6 py-3 rounded-xl shadow-md cursor-pointer">
+            Supervisor Is Here — Continue →
           </button>
         </div>
       </div>
@@ -323,7 +334,7 @@
     <section id="viewPartC" class="hidden space-y-6">
       <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-purple-900/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <span class="inline-block text-[11px] font-extrabold uppercase tracking-widest text-purple-900 bg-purple-100 px-2.5 py-0.5 rounded-md">Final Section · 30 Marks (30 Questions)</span>
+          <span class="inline-block text-[11px] font-extrabold uppercase tracking-widest text-purple-900 bg-purple-100 px-2.5 py-0.5 rounded-md">Final Section · 30 Marks</span>
           <h2 class="font-display font-extrabold text-xl text-slate-900 mt-1">Part C: Short Answers & Practical Checkpoints</h2>
           <p class="text-xs text-slate-600 mt-0.5">Perform practical tasks in front of your supervisor and record your answers clearly below.</p>
         </div>
@@ -395,7 +406,7 @@
         </div>
         <div class="flex items-center gap-2 flex-wrap">
           <button type="button" data-admin-tab="submissions" class="admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-purple-950 text-white cursor-pointer">
-            Candidate Records
+            Live Progress & Records
           </button>
           <button type="button" data-admin-tab="papers" class="admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">
             Exam Papers & Q&A Editor
@@ -409,8 +420,23 @@
         </div>
       </div>
 
-      <!-- ADMIN TAB 1: SUBMISSIONS & GRADING -->
+      <!-- ADMIN TAB 1: LIVE QUESTION TRACKER + SUBMISSIONS & GRADING -->
       <div id="adminTabSubmissions" class="space-y-5">
+        <!-- LIVE QUESTION TRACKER CARD -->
+        <div class="bg-white rounded-2xl shadow-sm border border-purple-900/15 overflow-hidden">
+          <div class="bg-gradient-to-r from-[#2E064F] to-[#4C1D95] px-5 py-3.5 flex items-center justify-between text-white">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+              <h3 class="font-display font-bold text-sm sm:text-base">Live Staff Exam Progress (Current Question Tracker)</h3>
+            </div>
+            <span id="liveActiveCountBadge" class="text-xs font-bold bg-white/15 text-amber-200 px-3 py-0.5 rounded-full">0 Active</span>
+          </div>
+          <div id="liveStaffProgressContainer" class="divide-y divide-slate-100">
+            <div class="p-5 text-center text-xs text-slate-500">No staff are currently taking or paused on an exam.</div>
+          </div>
+        </div>
+
+        <!-- SUBMITTED ASSESSMENTS -->
         <div id="submissionsListCard" class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
           <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
             <h3 class="font-display font-bold text-base text-slate-900">Submitted Staff Assessments</h3>
@@ -429,7 +455,6 @@
               <button id="closeDetailBtn" type="button" class="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-bold cursor-pointer">
                 ← All Records
               </button>
-              <!-- SINGLE DEDICATED PDF DOWNLOAD BUTTON -->
               <button id="downloadPdfBtn" type="button" class="gold-gradient-badge px-4 py-2 rounded-lg text-xs font-extrabold cursor-pointer flex items-center gap-1.5 shadow">
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
                 <span>Download Part-by-Part PDF</span>
@@ -450,7 +475,7 @@
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <h3 class="font-display font-bold text-base text-slate-900">Exam Paper Library & Full Q&A Editor</h3>
-              <p class="text-xs text-slate-500">Upload new exam papers (existing papers stay saved until deleted) and edit any question, option, answer, or wrong-answer SOP explanation.</p>
+              <p class="text-xs text-slate-500">Upload a new exam paper with a Title + JSON key, tick which parts require Supervisor Practical Presence, and edit any question or answer.</p>
             </div>
             <div class="flex items-center gap-2 flex-wrap">
               <button id="openUploadPaperModalBtn" type="button" class="royal-btn text-white font-display font-bold text-xs px-3.5 py-2 rounded-xl cursor-pointer">
@@ -462,7 +487,21 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
+          <!-- PRACTICAL SUPERVISOR REQUIREMENT SETTINGS FOR SELECTED PAPER -->
+          <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-3 text-xs">
+            <div>
+              <p class="font-bold text-amber-950">Supervisor Practical Presence Checkpoint (Pause & Wait for Supervisor):</p>
+              <p class="text-amber-800 text-[11px]">Ticked parts will show the "Waiting for Supervisor — Press Continue" screen before the staff enters that part.</p>
+            </div>
+            <div class="flex items-center gap-4 font-bold text-purple-950">
+              <label class="flex items-center gap-1.5 cursor-pointer"><input id="paperPracA" type="checkbox" class="rounded text-purple-900" /> Part A</label>
+              <label class="flex items-center gap-1.5 cursor-pointer"><input id="paperPracB" type="checkbox" class="rounded text-purple-900" /> Part B</label>
+              <label class="flex items-center gap-1.5 cursor-pointer"><input id="paperPracC" type="checkbox" class="rounded text-purple-900" /> Part C</label>
+              <button id="savePaperPracticalFlagsBtn" type="button" class="px-3 py-1 rounded-lg bg-purple-950 text-amber-200 font-bold text-[11px] cursor-pointer">Save</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
             <div>
               <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Select Paper to Edit</label>
               <select id="adminPaperSelect" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold text-slate-800"></select>
@@ -471,9 +510,9 @@
               <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Filter Section</label>
               <select id="adminPartFilterSelect" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold text-slate-800">
                 <option value="ALL">All Sections (Part A, B & C)</option>
-                <option value="A">Part A (40 Qs)</option>
-                <option value="B">Part B (12 Scenarios)</option>
-                <option value="C">Part C (30 Practical/Short)</option>
+                <option value="A">Part A</option>
+                <option value="B">Part B</option>
+                <option value="C">Part C</option>
               </select>
             </div>
             <div class="flex items-end">
@@ -532,7 +571,7 @@
 
   </main>
 
-  <!-- ==================== MODAL 1: DUAL-SUPERVISOR LOGIN (USERNAME + CASE-SENSITIVE PASSWORD) ==================== -->
+  <!-- ==================== MODAL 1: DUAL-SUPERVISOR LOGIN ==================== -->
   <div id="adminLoginModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/65 backdrop-blur-xs p-4">
     <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-purple-900/15 overflow-hidden">
       <div class="p-6 space-y-4">
@@ -541,9 +580,7 @@
             <p class="text-[11px] font-extrabold uppercase tracking-widest text-amber-700">Supervisor Access</p>
             <h3 class="font-display font-extrabold text-xl text-slate-900 mt-0.5">Admin Portal Login</h3>
           </div>
-          <button id="closeAdminModalX" type="button" class="text-slate-400 hover:text-slate-700 p-1 cursor-pointer">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
-          </button>
+          <button id="closeAdminModalX" type="button" class="text-slate-400 hover:text-slate-700 p-1 cursor-pointer">×</button>
         </div>
 
         <div class="space-y-3">
@@ -575,42 +612,69 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL 2: NOTIFICATION BELL INBOX ==================== -->
+  <!-- ==================== MODAL 2: NOTIFICATION BELL INBOX (APPROVALS + STAFF ALERTS) ==================== -->
   <div id="notifInboxModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/65 backdrop-blur-xs p-4">
     <div class="bg-white rounded-2xl max-w-xl w-full shadow-2xl border border-purple-900/15 overflow-hidden">
       <div class="bg-gradient-to-r from-[#2E064F] to-[#4C1D95] px-6 py-4 text-white flex items-center justify-between">
         <div>
-          <h3 class="font-display font-extrabold text-lg">🔔 Exam Start Approval Inbox</h3>
-          <p class="text-xs text-purple-200">Select the assigned paper and approve to launch the staff member's exam immediately.</p>
+          <h3 class="font-display font-extrabold text-lg">🔔 Supervisor Notification Center</h3>
+          <p class="text-xs text-purple-200">Approve new exam requests & view live Exit / Resume / Practical alerts.</p>
         </div>
         <button id="closeNotifModalX" type="button" class="text-white/80 hover:text-white text-xl font-bold cursor-pointer">×</button>
       </div>
-      <div id="pendingRequestsContainer" class="p-5 space-y-3 max-h-[70vh] overflow-y-auto"></div>
+      <div class="p-5 space-y-5 max-h-[75vh] overflow-y-auto">
+        <div>
+          <h4 class="text-xs font-extrabold uppercase tracking-wider text-purple-950 mb-2">1. Pending Exam Start Approvals</h4>
+          <div id="pendingRequestsContainer" class="space-y-3"></div>
+        </div>
+        <div class="pt-3 border-t border-slate-200">
+          <div class="flex items-center justify-between mb-2">
+            <h4 class="text-xs font-extrabold uppercase tracking-wider text-purple-950">2. Staff Exit, Resume & Practical Alerts</h4>
+            <button id="clearAlertsBtn" type="button" class="text-[11px] font-bold text-slate-500 hover:text-red-600 underline cursor-pointer">Clear All</button>
+          </div>
+          <div id="supervisorAlertsContainer" class="space-y-2"></div>
+        </div>
+      </div>
     </div>
   </div>
 
-  <!-- ==================== MODAL 3: UPLOAD / CREATE NEW EXAM PAPER ==================== -->
+  <!-- ==================== MODAL 3: UPLOAD / CREATE NEW EXAM PAPER (TITLE + JSON KEY + PRACTICAL CHECKBOXES) ==================== -->
   <div id="uploadPaperModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/65 backdrop-blur-xs p-4">
     <div class="bg-white rounded-2xl max-w-xl w-full shadow-2xl border border-purple-900/15 overflow-hidden">
       <div class="bg-gradient-to-r from-[#2E064F] to-[#4C1D95] px-6 py-4 text-white flex items-center justify-between">
         <h3 class="font-display font-extrabold text-lg">Upload / Create New Exam Paper</h3>
         <button id="closeUploadPaperX" type="button" class="text-white/80 hover:text-white text-xl font-bold cursor-pointer">×</button>
       </div>
-      <div class="p-6 space-y-4">
+      <div class="p-6 space-y-4 max-h-[82vh] overflow-y-auto text-xs">
         <div>
-          <label class="block text-xs font-bold uppercase text-slate-700 mb-1">New Exam Paper Title *</label>
+          <label class="block font-bold uppercase text-slate-700 mb-1">1. Exam Paper Title *</label>
           <input id="newPaperTitleInput" type="text" placeholder="e.g., CCR Assessment — Set B (2026)"
             class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-semibold" />
         </div>
+
+        <div class="bg-amber-50 border border-amber-200 rounded-xl p-3.5 space-y-2">
+          <label class="block font-bold uppercase text-amber-950">2. Tick Which Part Requires Supervisor Practical Presence:</label>
+          <p class="text-[11px] text-amber-800">Before entering any ticked part, the staff screen will pause with <em>"Waiting for Supervisor — Press Continue if Supervisor is There"</em>.</p>
+          <div class="flex items-center gap-5 pt-1 font-bold text-purple-950">
+            <label class="flex items-center gap-1.5 cursor-pointer"><input id="newPaperPracA" type="checkbox" class="rounded" /> Part A</label>
+            <label class="flex items-center gap-1.5 cursor-pointer"><input id="newPaperPracB" type="checkbox" class="rounded" /> Part B</label>
+            <label class="flex items-center gap-1.5 cursor-pointer"><input id="newPaperPracC" type="checkbox" checked class="rounded" /> Part C (Practical Section)</label>
+          </div>
+        </div>
+
         <div>
-          <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Upload Paper JSON File OR Paste JSON (Optional — leave empty to build via Q&A Editor)</label>
+          <div class="flex items-center justify-between mb-1">
+            <label class="font-bold uppercase text-slate-700">3. Upload JSON File OR Paste JSON Key *</label>
+            <button id="copySampleJsonBtn" type="button" class="text-[11px] font-bold text-purple-900 underline cursor-pointer">Copy Sample JSON Template</button>
+          </div>
           <input id="newPaperFileInput" type="file" accept=".json" class="block w-full text-xs text-slate-600 mb-2" />
-          <textarea id="newPaperJsonInput" rows="5" placeholder='{"partA":[...],"partB":[...],"partC":[...]}'
+          <textarea id="newPaperJsonInput" rows="7" placeholder='{"partA": [...], "partB": [...], "partC": [...]}'
             class="w-full rounded-xl border border-slate-300 p-3 font-mono text-xs"></textarea>
         </div>
-        <div class="flex justify-end gap-2">
-          <button id="cancelUploadPaperBtn" type="button" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-bold">Cancel</button>
-          <button id="confirmUploadPaperBtn" type="button" class="royal-btn text-white font-bold text-xs px-5 py-2 rounded-xl">Save New Paper</button>
+
+        <div class="flex justify-end gap-2 pt-1">
+          <button id="cancelUploadPaperBtn" type="button" class="px-4 py-2 rounded-xl border border-slate-300 font-bold cursor-pointer">Cancel</button>
+          <button id="confirmUploadPaperBtn" type="button" class="royal-btn text-white font-bold px-5 py-2 rounded-xl cursor-pointer">Upload & Sort Part-by-Part</button>
         </div>
       </div>
     </div>
@@ -658,8 +722,8 @@
         </div>
 
         <div class="pt-2 flex justify-end gap-2">
-          <button id="cancelEditQuestionBtn" type="button" class="px-4 py-2 rounded-xl border border-slate-300 font-bold">Cancel</button>
-          <button id="saveEditQuestionBtn" type="button" class="royal-btn text-white font-bold px-5 py-2 rounded-xl">Save Question</button>
+          <button id="cancelEditQuestionBtn" type="button" class="px-4 py-2 rounded-xl border border-slate-300 font-bold cursor-pointer">Cancel</button>
+          <button id="saveEditQuestionBtn" type="button" class="royal-btn text-white font-bold px-5 py-2 rounded-xl cursor-pointer">Save Question</button>
         </div>
       </div>
     </div>
@@ -720,6 +784,7 @@
       const DEFAULT_PAPER = {
         id: "ccr-official-2026-v3",
         title: "CCR New Staff Assessment — Official Paper (100 Marks)",
+        practicalParts: { A: false, B: false, C: true },
         partA: [
           { id: "A1", type: "mcq", marks: 0.75, prompt: "1. What is the CCR formula?", options: ["Read, Answer, Close, Tag", "Pick up, Read, Probe, Answer, Next step, Tag, Close", "Pick up, Price, Book, Close", "Read, Probe, Escalate, Close"], correctIndex: 1, explanation: "The complete CCR workflow is: Pick up, Read, Probe, Answer, Next step, Tag, Close." },
           { id: "A2", type: "mcq", marks: 0.75, prompt: "2. Which spelling of the clinic name is correct in a patient message?", options: ["Dr Pevents", "Dr Prevent", "Dr Prevents", "Dr Prevention"], correctIndex: 2, explanation: "The official spelling in all patient messages is 'Dr Prevents'." },
@@ -817,7 +882,6 @@
         SYNC_HISTORY: "dp_ccr_sync_history_v1"
       };
 
-      // ==================== STATE ====================
       let supervisorCreds = JSON.parse(localStorage.getItem(STORAGE_KEYS.SUPERVISORS) || "null") || {
         Yuga: "1233",
         Sandhhya: "1233"
@@ -858,13 +922,19 @@
       })();
 
       let pendingRequests = [];
+      let supervisorAlerts = [];
+      let liveSessions = [];
+      let seenAlertIds = new Set();
+      let initialAlertsLoaded = false;
+
       let currentExam = null;
       let activeRequestListener = null;
       let activeRequestId = null;
       let timerInterval = null;
       let activeSubmissionDetailId = null;
-      let pendingDeleteAction = null; // { type: 'submission'|'paper', id, label }
-      let editingQuestionContext = null; // { paperId, section, index }
+      let pendingDeleteAction = null;
+      let editingQuestionContext = null;
+      let pendingCheckpointAction = null; // 'startA' | 'startB' | 'startC'
 
       function getDeviceLabel() {
         const ua = navigator.userAgent || "";
@@ -879,7 +949,28 @@
         return String(name || "").trim().toLowerCase().replace(/[^a-z0-9]+/g, "_");
       }
 
-      // ==================== CLOUD SYNC & REAL-TIME LISTENERS ====================
+      // ==================== SUPERVISOR LIVE ALERTS & CLOUD SYNC ====================
+      async function sendSupervisorAlert(staffName, actionType, message) {
+        const alertObj = {
+          id: "alert_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+          staffName,
+          actionType,
+          message,
+          timestamp: new Date().toISOString()
+        };
+        if (db) {
+          try { await db.collection("ccr_supervisor_alerts").doc(alertObj.id).set(alertObj); } catch (_) {}
+        }
+      }
+
+      function showSupervisorToast(text) {
+        if (!loggedInSupervisor) return;
+        const banner = document.getElementById("supervisorToastBanner");
+        document.getElementById("supervisorToastText").textContent = text;
+        banner.classList.remove("hidden");
+        setTimeout(() => banner.classList.add("hidden"), 8000);
+      }
+
       async function recordSyncEvent(eventType, actor, details) {
         const entry = {
           id: "sync_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
@@ -921,7 +1012,7 @@
       function subscribeToCloudData() {
         if (!db) return;
 
-        // 1. Supervisor Credentials (Yuga & Sandhhya)
+        // 1. Supervisor Credentials
         db.collection("ccr_exam_settings").doc("supervisors").onSnapshot((doc) => {
           if (doc.exists && doc.data().credentials) {
             supervisorCreds = { ...supervisorCreds, ...doc.data().credentials };
@@ -934,12 +1025,15 @@
           }
         });
 
-        // 2. Exam Papers (Existing papers remain safe unless explicitly deleted)
+        // 2. Exam Papers
         db.collection("ccr_exam_papers").onSnapshot((snap) => {
           const cloudPapers = [];
           snap.forEach((doc) => {
             const p = { id: doc.id, ...doc.data() };
-            if (isValidFullPaper(p)) cloudPapers.push(p);
+            if (isValidFullPaper(p)) {
+              if (!p.practicalParts) p.practicalParts = { A: false, B: false, C: true };
+              cloudPapers.push(p);
+            }
           });
           if (!cloudPapers.some(p => p.id === DEFAULT_PAPER.id)) {
             cloudPapers.unshift(DEFAULT_PAPER);
@@ -959,16 +1053,14 @@
           submissions.forEach(s => { if (s && s.id) map.set(s.id, s); });
           snap.forEach((doc) => {
             const d = doc.data();
-            if (d && (d.candidateName || d.staffName)) {
-              map.set(doc.id, { id: doc.id, ...d });
-            }
+            if (d && (d.candidateName || d.staffName)) map.set(doc.id, { id: doc.id, ...d });
           });
           submissions = Array.from(map.values()).sort((a, b) => String(b.submittedAt || "").localeCompare(String(a.submittedAt || "")));
           localStorage.setItem(STORAGE_KEYS.SUBMISSIONS, JSON.stringify(submissions));
           renderSubmissionsTable();
         });
 
-        // 4. Live Exam Approval Requests (Notification Bell Inbox for Yuga & Sandhhya)
+        // 4. Live Exam Approval Requests
         db.collection("ccr_exam_requests").onSnapshot((snap) => {
           const list = [];
           snap.forEach((doc) => {
@@ -977,10 +1069,38 @@
           });
           pendingRequests = list;
           updateNotificationBell();
-          renderPendingRequestsModal();
+          renderNotificationInboxModal();
         });
 
-        // 5. Real-Time Sync History
+        // 5. Live Staff Progress Tracker (Active & Paused Sessions)
+        db.collection("ccr_active_sessions").onSnapshot((snap) => {
+          const list = [];
+          snap.forEach((doc) => {
+            const d = doc.data();
+            if (d && d.candidateName) list.push({ id: doc.id, ...d });
+          });
+          liveSessions = list.sort((a, b) => String(b.updatedAt || "").localeCompare(String(a.updatedAt || "")));
+          renderLiveStaffProgress();
+        });
+
+        // 6. Live Supervisor Alerts (Exit / Resume / Continue)
+        db.collection("ccr_supervisor_alerts").onSnapshot((snap) => {
+          const list = [];
+          snap.forEach((doc) => {
+            const d = { id: doc.id, ...doc.data() };
+            list.push(d);
+            if (initialAlertsLoaded && !seenAlertIds.has(d.id)) {
+              showSupervisorToast(d.message);
+            }
+            seenAlertIds.add(d.id);
+          });
+          initialAlertsLoaded = true;
+          supervisorAlerts = list.sort((a, b) => String(b.timestamp || "").localeCompare(String(a.timestamp || ""))).slice(0, 30);
+          updateNotificationBell();
+          renderNotificationInboxModal();
+        });
+
+        // 7. Real-Time Sync History
         db.collection("ccr_exam_sync_history").onSnapshot((snap) => {
           const map = new Map();
           syncHistory.forEach(e => { if (e && e.id) map.set(e.id, e); });
@@ -994,7 +1114,44 @@
         });
       }
 
-      // ==================== DUAL-SUPERVISOR AUTH (YUGA & SANDHHYA) ====================
+      // ==================== LIVE STAFF QUESTION TRACKER RENDERER ====================
+      function renderLiveStaffProgress() {
+        const badge = document.getElementById("liveActiveCountBadge");
+        const container = document.getElementById("liveStaffProgressContainer");
+        if (!badge || !container) return;
+
+        badge.textContent = `${liveSessions.length} Staff`;
+        if (liveSessions.length === 0) {
+          container.innerHTML = `<div class="p-5 text-center text-xs text-slate-500">No staff are currently taking or paused on an exam.</div>`;
+          return;
+        }
+
+        container.innerHTML = liveSessions.map(s => {
+          const isPaused = s.isPaused === true;
+          const statusBadge = isPaused
+            ? `<span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 text-[10px] font-extrabold">⏸ PAUSED (EXIT & SAVED)</span>`
+            : `<span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900 border border-emerald-300 text-[10px] font-extrabold">🟢 LIVE IN EXAM</span>`;
+
+          return `
+            <div class="p-4 sm:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white hover:bg-purple-50/30">
+              <div class="space-y-1">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="font-display font-extrabold text-sm text-slate-900">${s.candidateName}</span>
+                  ${statusBadge}
+                </div>
+                <p class="text-xs text-slate-500">
+                  Paper: <strong>${s.paperTitle || "Official Paper"}</strong> · Timer: <strong>${formatDuration(Number(s.elapsedSeconds || 0))}</strong>
+                </p>
+              </div>
+              <div class="bg-purple-950 text-amber-200 px-3.5 py-2 rounded-xl text-xs font-display font-extrabold shrink-0 border border-amber-400/40">
+                📍 Currently on: <span class="text-white">${s.currentQuestionStatus || "Question 1"}</span>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      // ==================== DUAL-SUPERVISOR AUTH ====================
       function updateSupervisorUI() {
         const bellBtn = document.getElementById("notifBellBtn");
         const badge = document.getElementById("supervisorLoggedBadge");
@@ -1039,7 +1196,7 @@
 
       function verifySupervisorLogin() {
         const rawUser = document.getElementById("adminUsernameInput").value.trim();
-        const pass = document.getElementById("adminPasscodeInput").value; // Strictly case-sensitive!
+        const pass = document.getElementById("adminPasscodeInput").value;
         const errEl = document.getElementById("adminLoginError");
 
         const matchedUser = Object.keys(supervisorCreds).find(k => k.toLowerCase() === rawUser.toLowerCase());
@@ -1069,12 +1226,13 @@
         showView("viewLanding");
       }
 
-      // ==================== NOTIFICATION BELL & SUPERVISOR APPROVAL WORKFLOW ====================
+      // ==================== NOTIFICATION BELL & INBOX ====================
       function updateNotificationBell() {
         const countEl = document.getElementById("notifBadgeCount");
         const bellIcon = document.getElementById("bellIcon");
-        if (pendingRequests.length > 0) {
-          countEl.textContent = pendingRequests.length;
+        const totalItems = pendingRequests.length + supervisorAlerts.length;
+        if (totalItems > 0) {
+          countEl.textContent = totalItems;
           countEl.classList.remove("hidden");
           bellIcon.classList.add("bell-ring");
         } else {
@@ -1084,81 +1242,94 @@
       }
 
       function openNotificationModal() {
-        renderPendingRequestsModal();
+        renderNotificationInboxModal();
         const modal = document.getElementById("notifInboxModal");
         modal.classList.remove("hidden");
         modal.classList.add("flex");
       }
 
-      function renderPendingRequestsModal() {
-        const container = document.getElementById("pendingRequestsContainer");
-        if (!container) return;
+      function renderNotificationInboxModal() {
+        const reqContainer = document.getElementById("pendingRequestsContainer");
+        const alertContainer = document.getElementById("supervisorAlertsContainer");
+        if (!reqContainer || !alertContainer) return;
 
         if (pendingRequests.length === 0) {
-          container.innerHTML = `<p class="text-xs text-slate-500 text-center py-8">No pending staff exam start requests right now.</p>`;
-          return;
+          reqContainer.innerHTML = `<p class="text-xs text-slate-500 text-center py-4 bg-slate-50 rounded-xl">No pending exam start requests right now.</p>`;
+        } else {
+          reqContainer.innerHTML = pendingRequests.map(req => {
+            const paperOpts = papers.map(p =>
+              `<option value="${p.id}" ${req.preferredPaperId === p.id ? "selected" : ""}>${p.title}</option>`
+            ).join("");
+
+            return `
+              <div class="p-4 rounded-xl border border-amber-300 bg-amber-50/60 space-y-3">
+                <div class="flex items-start justify-between">
+                  <div>
+                    <h4 class="font-display font-bold text-sm text-slate-900">${req.staffName}</h4>
+                    <p class="text-xs text-slate-600">Requested Date: <strong>${req.date}</strong></p>
+                  </div>
+                  <span class="px-2.5 py-0.5 rounded-full bg-amber-200 text-amber-950 text-[10px] font-extrabold">WAITING APPROVAL</span>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-700 mb-1">Assign Exam Paper:</label>
+                  <select id="reqPaperSelect_${req.id}" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-bold">
+                    ${paperOpts}
+                  </select>
+                </div>
+                <div class="flex justify-end gap-2">
+                  <button type="button" data-decline-req="${req.id}" class="px-3 py-1.5 rounded-lg border border-red-300 text-red-700 text-xs font-bold hover:bg-red-50 cursor-pointer">Decline</button>
+                  <button type="button" data-approve-req="${req.id}" data-staff-name="${req.staffName}" class="royal-btn text-white text-xs font-bold px-4 py-1.5 rounded-lg shadow cursor-pointer">
+                    ✓ Approve & Start Exam
+                  </button>
+                </div>
+              </div>
+            `;
+          }).join("");
+
+          reqContainer.querySelectorAll("button[data-approve-req]").forEach(btn => {
+            btn.addEventListener("click", async () => {
+              if (!loggedInSupervisor) return;
+              const reqId = btn.dataset.approveReq;
+              const staffName = btn.dataset.staffName;
+              const selectEl = document.getElementById(`reqPaperSelect_${reqId}`);
+              const assignedPaperId = selectEl ? selectEl.value : papers[0].id;
+              const paperTitle = (papers.find(p => p.id === assignedPaperId) || papers[0]).title;
+
+              if (db) {
+                await db.collection("ccr_exam_requests").doc(reqId).update({
+                  status: "approved",
+                  assignedPaperId,
+                  approvedBy: loggedInSupervisor,
+                  approvedAt: new Date().toISOString()
+                });
+              }
+              await recordSyncEvent("EXAM_APPROVED", loggedInSupervisor, `Approved ${staffName} for "${paperTitle}".`);
+            });
+          });
+
+          reqContainer.querySelectorAll("button[data-decline-req]").forEach(btn => {
+            btn.addEventListener("click", async () => {
+              const reqId = btn.dataset.declineReq;
+              if (db) await db.collection("ccr_exam_requests").doc(reqId).delete();
+            });
+          });
         }
 
-        container.innerHTML = pendingRequests.map(req => {
-          const paperOpts = papers.map(p =>
-            `<option value="${p.id}" ${req.preferredPaperId === p.id ? "selected" : ""}>${p.title}</option>`
-          ).join("");
-
-          return `
-            <div class="p-4 rounded-xl border border-amber-300 bg-amber-50/60 space-y-3">
-              <div class="flex items-start justify-between">
-                <div>
-                  <h4 class="font-display font-bold text-sm text-slate-900">${req.staffName}</h4>
-                  <p class="text-xs text-slate-600">Requested Date: <strong>${req.date}</strong></p>
-                </div>
-                <span class="px-2.5 py-0.5 rounded-full bg-amber-200 text-amber-950 text-[10px] font-extrabold">WAITING APPROVAL</span>
-              </div>
+        if (supervisorAlerts.length === 0) {
+          alertContainer.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">No recent Exit / Resume / Continue alerts.</p>`;
+        } else {
+          alertContainer.innerHTML = supervisorAlerts.map(a => `
+            <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 flex items-start justify-between gap-2 text-xs">
               <div>
-                <label class="block text-[11px] font-bold text-slate-700 mb-1">Assign Exam Paper:</label>
-                <select id="reqPaperSelect_${req.id}" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-bold">
-                  ${paperOpts}
-                </select>
+                <span class="font-extrabold text-purple-950">${a.staffName}</span>: <span class="text-slate-700">${a.message}</span>
               </div>
-              <div class="flex justify-end gap-2">
-                <button type="button" data-decline-req="${req.id}" class="px-3 py-1.5 rounded-lg border border-red-300 text-red-700 text-xs font-bold hover:bg-red-50 cursor-pointer">Decline</button>
-                <button type="button" data-approve-req="${req.id}" data-staff-name="${req.staffName}" class="royal-btn text-white text-xs font-bold px-4 py-1.5 rounded-lg shadow cursor-pointer">
-                  ✓ Approve & Start Exam
-                </button>
-              </div>
+              <span class="text-[10px] font-mono text-slate-400 shrink-0">${new Date(a.timestamp).toLocaleTimeString("en-MY")}</span>
             </div>
-          `;
-        }).join("");
-
-        container.querySelectorAll("button[data-approve-req]").forEach(btn => {
-          btn.addEventListener("click", async () => {
-            if (!loggedInSupervisor) return;
-            const reqId = btn.dataset.approveReq;
-            const staffName = btn.dataset.staffName;
-            const selectEl = document.getElementById(`reqPaperSelect_${reqId}`);
-            const assignedPaperId = selectEl ? selectEl.value : papers[0].id;
-            const paperTitle = (papers.find(p => p.id === assignedPaperId) || papers[0]).title;
-
-            if (db) {
-              await db.collection("ccr_exam_requests").doc(reqId).update({
-                status: "approved",
-                assignedPaperId,
-                approvedBy: loggedInSupervisor,
-                approvedAt: new Date().toISOString()
-              });
-            }
-            await recordSyncEvent("EXAM_APPROVED", loggedInSupervisor, `Approved ${staffName} for "${paperTitle}".`);
-          });
-        });
-
-        container.querySelectorAll("button[data-decline-req]").forEach(btn => {
-          btn.addEventListener("click", async () => {
-            const reqId = btn.dataset.declineReq;
-            if (db) await db.collection("ccr_exam_requests").doc(reqId).delete();
-          });
-        });
+          `).join("");
+        }
       }
 
-      // ==================== STAFF START, EXIT & SAVE AUTO-RESUME & EXAM ENGINE ====================
+      // ==================== STAFF START, EXIT & SAVE PAUSE/RESUME & PRACTICAL CHECKPOINTS ====================
       async function handleStaffStartOrResume() {
         const name = document.getElementById("candidateNameInput").value.trim();
         const examDate = document.getElementById("examDateInput").value;
@@ -1171,7 +1342,6 @@
 
         const sessionKey = normalizeStaffKey(name);
 
-        // 1. Check Cloud (and local) for an Exit & Save session under this staff member's name
         let savedSession = null;
         if (db) {
           try {
@@ -1191,7 +1361,6 @@
           return;
         }
 
-        // 2. Otherwise send live approval request to Supervisor Notification Bell
         document.getElementById("waitStaffName").textContent = name;
         document.getElementById("waitStaffDate").textContent = examDate;
         showView("viewWaitingApproval");
@@ -1220,17 +1389,40 @@
             }
           });
         } else {
-          // Offline fallback
           startApprovedExam(name, examDate, preferredPaperId || DEFAULT_PAPER.id, "Offline Mode");
         }
       }
 
+      function buildObjectiveQueue(paper) {
+        return [
+          ...(paper.partA || []).map(q => ({ ...q, partCode: "A", partLabel: "Part A · Multiple Choice & Triage" })),
+          ...(paper.partB || []).map(q => ({ ...q, partCode: "B", partLabel: "Part B · Patient Chat Scenario" }))
+        ];
+      }
+
+      function getPracticalFlags(paper) {
+        return paper.practicalParts || { A: false, B: false, C: true };
+      }
+
+      function computeCurrentQuestionStatus() {
+        if (!currentExam) return "";
+        if (currentExam.phase === "checkpoint") {
+          return `Waiting for Supervisor (${currentExam.checkpointPartLabel || "Practical Section"})`;
+        }
+        if (currentExam.phase === "partC") {
+          const totalC = (currentExam.partCItems || []).length;
+          return `Part C (${totalC} Practical / Short Questions)`;
+        }
+        const q = currentExam.objectiveQueue[currentExam.currentIndex];
+        const total = currentExam.objectiveQueue.length;
+        const num = currentExam.currentIndex + 1;
+        return q ? `Question ${num} of ${total} (${q.id})` : "Part C";
+      }
+
       function startApprovedExam(name, examDate, paperId, approvedBy) {
         const paper = papers.find(p => p.id === paperId && isValidFullPaper(p)) || DEFAULT_PAPER;
-        const objectiveQueue = [
-          ...paper.partA.map(q => ({ ...q, partLabel: "Part A · Multiple Choice & Triage" })),
-          ...paper.partB.map(q => ({ ...q, partLabel: "Part B · Patient Chat Scenario" }))
-        ];
+        const objectiveQueue = buildObjectiveQueue(paper);
+        const pracFlags = getPracticalFlags(paper);
 
         currentExam = {
           id: "sub_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
@@ -1242,40 +1434,48 @@
           approvedBy: approvedBy || "Supervisor",
           startTime: Date.now(),
           elapsedSeconds: 0,
+          isPaused: false,
           phase: "objective",
-          partCUnlocked: false,
+          unlockedParts: { A: !pracFlags.A, B: !pracFlags.B, C: !pracFlags.C },
           objectiveQueue,
           currentIndex: 0,
           locked: false,
           objectiveResponses: [],
-          partCItems: paper.partC,
+          partCItems: paper.partC || [],
           partCDrafts: {}
         };
-
-        saveActiveSessionToCloud();
-        recordSyncEvent("EXAM_STARTED", name, `Started "${paper.title}" (Approved by ${currentExam.approvedBy})`);
 
         document.getElementById("objCandidateLabel").textContent = `Candidate: ${name}`;
         document.getElementById("objApprovedByLabel").textContent = `Approved by: ${currentExam.approvedBy}`;
         document.getElementById("timerDisplay").textContent = "00:00";
         startTimer();
-        showView("viewObjective");
-        renderCurrentObjectiveQuestion();
+        recordSyncEvent("EXAM_STARTED", name, `Started "${paper.title}" (Approved by ${currentExam.approvedBy})`);
+
+        // Check if Part A itself is marked as Supervisor Practical
+        if (pracFlags.A && objectiveQueue.length > 0 && objectiveQueue[0].partCode === "A") {
+          triggerSupervisorCheckpoint("A", "Part A (Supervisor Practical Section)");
+        } else {
+          showView("viewObjective");
+          renderCurrentObjectiveQuestion();
+          saveActiveSessionToCloud(false);
+        }
       }
 
-      function resumeSavedExamSession(saved) {
+      async function resumeSavedExamSession(saved) {
         const paper = papers.find(p => p.id === saved.paperId && isValidFullPaper(p)) || DEFAULT_PAPER;
-        const objectiveQueue = [
-          ...paper.partA.map(q => ({ ...q, partLabel: "Part A · Multiple Choice & Triage" })),
-          ...paper.partB.map(q => ({ ...q, partLabel: "Part B · Patient Chat Scenario" }))
-        ];
+        const objectiveQueue = buildObjectiveQueue(paper);
+        const pracFlags = getPracticalFlags(paper);
+        const frozenSeconds = Number(saved.elapsedSeconds || 0);
 
         currentExam = {
           ...saved,
-          startTime: Date.now() - (Number(saved.elapsedSeconds || 0) * 1000),
+          startTime: Date.now() - (frozenSeconds * 1000),
+          elapsedSeconds: frozenSeconds,
+          isPaused: false,
+          unlockedParts: saved.unlockedParts || { A: !pracFlags.A, B: !pracFlags.B, C: !pracFlags.C },
           objectiveQueue,
           locked: false,
-          partCItems: paper.partC,
+          partCItems: paper.partC || [],
           partCDrafts: saved.partCDrafts || {}
         };
 
@@ -1285,20 +1485,33 @@
 
         document.getElementById("objCandidateLabel").textContent = `Candidate: ${currentExam.candidateName}`;
         document.getElementById("objApprovedByLabel").textContent = `Approved by: ${currentExam.approvedBy || "Supervisor"}`;
-        document.getElementById("timerDisplay").textContent = formatDuration(currentExam.elapsedSeconds);
+        document.getElementById("timerDisplay").textContent = formatDuration(frozenSeconds);
         startTimer();
 
-        if (currentExam.phase === "partC") {
-          if (currentExam.partCUnlocked) enterPartC();
-          else showView("viewPartCBreak");
+        const resumedAt = computeCurrentQuestionStatus();
+        await sendSupervisorAlert(
+          currentExam.candidateName,
+          "RESUMED",
+          `${currentExam.candidateName} clicked RESUME and returned to the exam at ${resumedAt} (Timer resumed from ${formatDuration(frozenSeconds)}).`
+        );
+        await recordSyncEvent("EXAM_RESUMED", currentExam.candidateName, `Resumed exam at ${resumedAt} (Timer: ${formatDuration(frozenSeconds)}).`);
+
+        if (currentExam.phase === "checkpoint") {
+          triggerSupervisorCheckpoint(currentExam.checkpointPartCode || "C", currentExam.checkpointPartLabel || "Practical Section");
+        } else if (currentExam.phase === "partC") {
+          if (currentExam.unlockedParts.C) enterPartC();
+          else triggerSupervisorCheckpoint("C", "Part C (Practical Section)");
         } else {
           showView("viewObjective");
           renderCurrentObjectiveQuestion();
+          saveActiveSessionToCloud(false);
         }
       }
 
-      async function saveActiveSessionToCloud() {
+      async function saveActiveSessionToCloud(isPausedFlag = false) {
         if (!currentExam) return;
+        currentExam.isPaused = isPausedFlag;
+        currentExam.currentQuestionStatus = computeCurrentQuestionStatus();
         const { objectiveQueue, partCItems, locked, ...serializable } = currentExam;
         localStorage.setItem(`dp_ccr_saved_${currentExam.sessionKey}`, JSON.stringify(serializable));
         if (db) {
@@ -1313,42 +1526,99 @@
 
       async function handleExitAndSaveExam() {
         if (!currentExam) return;
-        // Capture any typed Part C drafts
-        document.querySelectorAll("textarea[data-partc-id]").forEach(ta => {
-          currentExam.partCDrafts[ta.dataset.partcId] = ta.value;
-        });
-        await saveActiveSessionToCloud();
+        // 1. Freeze timer immediately so no seconds pass while paused
         stopTimer();
+        currentExam.elapsedSeconds = Math.floor((Date.now() - currentExam.startTime) / 1000);
         document.getElementById("liveTimerPill").classList.add("hidden");
         document.getElementById("liveTimerPill").classList.remove("flex");
 
-        const stoppedAt = currentExam.phase === "partC"
-          ? "Part C (Practical Section)"
-          : `Question ${currentExam.currentIndex + 1} of ${currentExam.objectiveQueue.length}`;
+        // 2. Capture any typed Part C drafts
+        document.querySelectorAll("textarea[data-partc-id]").forEach(ta => {
+          currentExam.partCDrafts[ta.dataset.partcId] = ta.value;
+        });
 
-        await recordSyncEvent("EXAM_PAUSED_SAVED", currentExam.candidateName, `Exited and saved progress at ${stoppedAt}.`);
-        alert(`Progress saved! When you enter "${currentExam.candidateName}" on the start page later, your exam will resume automatically right where you left off.`);
+        const stoppedAt = computeCurrentQuestionStatus();
+        const frozenTimeStr = formatDuration(currentExam.elapsedSeconds);
+        await saveActiveSessionToCloud(true);
+
+        // 3. Notify Supervisors immediately
+        await sendSupervisorAlert(
+          currentExam.candidateName,
+          "EXIT_SAVED",
+          `${currentExam.candidateName} pressed EXIT & SAVE at ${stoppedAt}. Timer paused at ${frozenTimeStr}.`
+        );
+        await recordSyncEvent("EXAM_PAUSED_SAVED", currentExam.candidateName, `Exited and saved progress at ${stoppedAt} (Timer paused at ${frozenTimeStr}).`);
+
+        alert(`Exam & Timer Paused (${frozenTimeStr})!\n\nYour progress at "${stoppedAt}" has been saved. Enter "${currentExam.candidateName}" on the start page later to resume automatically.`);
         currentExam = null;
         showView("viewLanding");
+      }
+
+      function triggerSupervisorCheckpoint(partCode, partLabel) {
+        currentExam.phase = "checkpoint";
+        currentExam.checkpointPartCode = partCode;
+        currentExam.checkpointPartLabel = partLabel;
+        pendingCheckpointAction = partCode;
+
+        document.getElementById("checkpointTitle").textContent = `Waiting for Supervisor — ${partLabel}`;
+        document.getElementById("checkpointDesc").innerHTML =
+          `<strong>${partLabel}</strong> is marked as a <strong>Supervisor Practical Section</strong>. A supervisor (Yuga or Sandhhya) must be physically present beside you to observe and ask questions.`;
+
+        saveActiveSessionToCloud(false);
+        showView("viewSupervisorCheckpoint");
+      }
+
+      async function handleCheckpointContinue() {
+        if (!currentExam || !pendingCheckpointAction) return;
+        const partCode = pendingCheckpointAction;
+        currentExam.unlockedParts[partCode] = true;
+
+        await sendSupervisorAlert(
+          currentExam.candidateName,
+          "CONTINUED_PRACTICAL",
+          `${currentExam.candidateName} pressed CONTINUE with Supervisor present for Part ${partCode} (Practical Section).`
+        );
+        await recordSyncEvent("PRACTICAL_CONTINUED", currentExam.candidateName, `Confirmed Supervisor present and continued into Part ${partCode}.`);
+
+        if (partCode === "C") {
+          enterPartC();
+        } else {
+          currentExam.phase = "objective";
+          showView("viewObjective");
+          renderCurrentObjectiveQuestion();
+          saveActiveSessionToCloud(false);
+        }
       }
 
       function renderCurrentObjectiveQuestion() {
         const q = currentExam.objectiveQueue[currentExam.currentIndex];
         if (!q) {
-          currentExam.phase = "partC";
-          saveActiveSessionToCloud();
-          showView("viewPartCBreak");
+          if (!currentExam.unlockedParts.C) {
+            triggerSupervisorCheckpoint("C", "Part C (Practical Section)");
+          } else {
+            enterPartC();
+          }
           return;
         }
+
+        // Check if entering Part B and Part B requires supervisor practical presence
+        if (q.partCode === "B" && !currentExam.unlockedParts.B) {
+          triggerSupervisorCheckpoint("B", "Part B (Supervisor Practical Section)");
+          return;
+        }
+
         const total = currentExam.objectiveQueue.length;
         const num = currentExam.currentIndex + 1;
 
+        currentExam.phase = "objective";
         currentExam.locked = false;
         document.getElementById("objProgressText").textContent = `Question ${num} of ${total}`;
         document.getElementById("objProgressBar").style.width = `${Math.round((num / total) * 100)}%`;
         document.getElementById("objQuestionBadge").textContent = q.id;
         document.getElementById("objSectionLabel").textContent = q.partLabel;
         document.getElementById("objQuestionPrompt").textContent = q.prompt;
+
+        saveActiveSessionToCloud(false);
 
         const banner = document.getElementById("objFeedbackBanner");
         banner.classList.add("hidden");
@@ -1381,7 +1651,7 @@
 
         currentExam.objectiveResponses.push({
           id: q.id,
-          part: q.id.startsWith("A") ? "A" : "B",
+          part: q.partCode || (q.id.startsWith("A") ? "A" : "B"),
           partLabel: q.partLabel,
           prompt: q.prompt,
           options: q.options,
@@ -1425,20 +1695,19 @@
         setTimeout(() => {
           currentExam.currentIndex += 1;
           if (currentExam.currentIndex < currentExam.objectiveQueue.length) {
-            saveActiveSessionToCloud();
             renderCurrentObjectiveQuestion();
+          } else if (!currentExam.unlockedParts.C) {
+            triggerSupervisorCheckpoint("C", "Part C (Practical Section)");
           } else {
-            currentExam.phase = "partC";
-            saveActiveSessionToCloud();
-            showView("viewPartCBreak");
+            enterPartC();
           }
         }, 3200);
       }
 
       function enterPartC() {
         currentExam.phase = "partC";
-        currentExam.partCUnlocked = true;
-        saveActiveSessionToCloud();
+        currentExam.unlockedParts.C = true;
+        saveActiveSessionToCloud(false);
 
         document.getElementById("partCCandidateName").textContent = currentExam.candidateName;
         const container = document.getElementById("partCQuestionsContainer");
@@ -1448,9 +1717,9 @@
             <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/90 space-y-3">
               <div class="flex items-center justify-between gap-2">
                 <span class="text-[11px] font-extrabold uppercase tracking-wider text-purple-900 bg-purple-50 border border-purple-200 px-2.5 py-0.5 rounded-md">
-                  ${item.id} · ${item.section}
+                  ${item.id} · ${item.section || "Practical / Short Answer"}
                 </span>
-                <span class="text-xs font-bold text-slate-500">${Number(item.marks).toFixed(2)} Mark</span>
+                <span class="text-xs font-bold text-slate-500">${Number(item.marks || 1).toFixed(2)} Mark</span>
               </div>
               <p class="text-sm font-bold text-slate-900 leading-relaxed">${item.prompt}</p>
               <textarea data-partc-id="${item.id}" rows="3" placeholder="Type your answer / practical confirmation notes here..."
@@ -1463,7 +1732,7 @@
           ta.addEventListener("input", () => {
             if (!currentExam) return;
             currentExam.partCDrafts[ta.dataset.partcId] = ta.value;
-            saveActiveSessionToCloud();
+            saveActiveSessionToCloud(false);
           });
         });
 
@@ -1485,17 +1754,17 @@
           const item = currentExam.partCItems.find(i => i.id === ta.dataset.partcId);
           partCAnswers.push({
             id: item.id,
-            section: item.section,
+            section: item.section || "Short Answer / Practical",
             prompt: item.prompt,
-            expectedKey: item.key,
+            expectedKey: item.key || "",
             candidateText: ta.value.trim() || "(No response entered)",
             supervisorScore: 0,
-            maxMarks: item.marks
+            maxMarks: item.marks || 1
           });
         });
 
-        const partAScore = currentExam.objectiveResponses.filter(r => r.id.startsWith("A")).reduce((acc, r) => acc + r.marksAwarded, 0);
-        const partBScore = currentExam.objectiveResponses.filter(r => r.id.startsWith("B")).reduce((acc, r) => acc + r.marksAwarded, 0);
+        const partAScore = currentExam.objectiveResponses.filter(r => r.part === "A" || r.id.startsWith("A")).reduce((acc, r) => acc + r.marksAwarded, 0);
+        const partBScore = currentExam.objectiveResponses.filter(r => r.part === "B" || r.id.startsWith("B")).reduce((acc, r) => acc + r.marksAwarded, 0);
         const objTotal = Number((partAScore + partBScore).toFixed(2));
 
         const record = {
@@ -1554,11 +1823,10 @@
         const partC = Number(sub.partCScore || 0).toFixed(2);
         const grand = Number(sub.totalScore || 0).toFixed(2);
 
-        const partAResponses = (sub.objectiveResponses || []).filter(r => r.id.startsWith("A"));
-        const partBResponses = (sub.objectiveResponses || []).filter(r => r.id.startsWith("B"));
+        const partAResponses = (sub.objectiveResponses || []).filter(r => r.part === "A" || r.id.startsWith("A"));
+        const partBResponses = (sub.objectiveResponses || []).filter(r => r.part === "B" || r.id.startsWith("B"));
         const partCAnswers = Array.isArray(sub.partCAnswers) ? sub.partCAnswers : [];
 
-        // Lookup SOP explanation from paper if missing on older records
         const paperObj = papers.find(p => p.id === sub.paperId) || DEFAULT_PAPER;
         const findExplanation = (qId, existingExp) => {
           if (existingExp) return existingExp;
@@ -1680,6 +1948,7 @@
         switchAdminTab("submissions");
         document.getElementById("submissionsListCard").classList.remove("hidden");
         document.getElementById("transcriptDetailCard").classList.add("hidden");
+        renderLiveStaffProgress();
         renderSubmissionsTable();
         renderAdminQuestionsEditor();
         renderSyncHistory();
@@ -1869,7 +2138,7 @@
         });
       }
 
-      // ==================== FULL Q&A EDITOR & UPLOAD NEW PAPER ====================
+      // ==================== FULL Q&A EDITOR & SMART UPLOAD NEW PAPER ====================
       function populatePaperDropdowns() {
         const select = document.getElementById("paperSelect");
         const adminSelect = document.getElementById("adminPaperSelect");
@@ -1885,6 +2154,15 @@
         const selectEl = document.getElementById("adminPaperSelect");
         const paperId = (selectEl && selectEl.value) || papers[0].id;
         const paper = papers.find(p => p.id === paperId) || DEFAULT_PAPER;
+        const pracFlags = getPracticalFlags(paper);
+
+        const cbA = document.getElementById("paperPracA");
+        const cbB = document.getElementById("paperPracB");
+        const cbC = document.getElementById("paperPracC");
+        if (cbA) cbA.checked = Boolean(pracFlags.A);
+        if (cbB) cbB.checked = Boolean(pracFlags.B);
+        if (cbC) cbC.checked = Boolean(pracFlags.C);
+
         const sectionFilter = document.getElementById("adminPartFilterSelect")?.value || "ALL";
         const container = document.getElementById("adminQuestionsEditor");
         const letters = ["A", "B", "C", "D"];
@@ -2097,7 +2375,7 @@
 
       // ==================== UI HELPERS & EVENT WIRING ====================
       function showView(viewId) {
-        ["viewLanding", "viewWaitingApproval", "viewObjective", "viewPartCBreak", "viewPartC", "viewComplete", "viewAdmin"].forEach(id => {
+        ["viewLanding", "viewWaitingApproval", "viewObjective", "viewSupervisorCheckpoint", "viewPartC", "viewComplete", "viewAdmin"].forEach(id => {
           const el = document.getElementById(id);
           if (el) el.classList.add("hidden");
         });
@@ -2150,6 +2428,10 @@
         initFirebase();
         updateSupervisorUI();
 
+        document.getElementById("closeToastBtn").addEventListener("click", () => {
+          document.getElementById("supervisorToastBanner").classList.add("hidden");
+        });
+
         // Staff Flows
         document.getElementById("startExamBtn").addEventListener("click", handleStaffStartOrResume);
         document.getElementById("cancelWaitBtn").addEventListener("click", async () => {
@@ -2160,9 +2442,9 @@
           showView("viewLanding");
         });
         document.getElementById("objExitSaveBtn").addEventListener("click", handleExitAndSaveExam);
-        document.getElementById("breakExitSaveBtn").addEventListener("click", handleExitAndSaveExam);
+        document.getElementById("checkpointExitSaveBtn").addEventListener("click", handleExitAndSaveExam);
         document.getElementById("partCExitSaveBtn").addEventListener("click", handleExitAndSaveExam);
-        document.getElementById("continuePartCBtn").addEventListener("click", enterPartC);
+        document.getElementById("checkpointContinueBtn").addEventListener("click", handleCheckpointContinue);
         document.getElementById("submitAssessmentBtn").addEventListener("click", submitFullAssessment);
         document.getElementById("returnHomeBtn").addEventListener("click", () => showView("viewLanding"));
 
@@ -2184,6 +2466,16 @@
         document.getElementById("closeNotifModalX").addEventListener("click", () => {
           document.getElementById("notifInboxModal").classList.add("hidden");
           document.getElementById("notifInboxModal").classList.remove("flex");
+        });
+        document.getElementById("clearAlertsBtn").addEventListener("click", async () => {
+          if (db) {
+            for (const a of supervisorAlerts) {
+              try { await db.collection("ccr_supervisor_alerts").doc(a.id).delete(); } catch (_) {}
+            }
+          }
+          supervisorAlerts = [];
+          updateNotificationBell();
+          renderNotificationInboxModal();
         });
 
         // Admin Navigation & Transcript Actions
@@ -2207,6 +2499,19 @@
         // Paper Management & Q&A Editor
         document.getElementById("adminPaperSelect").addEventListener("change", renderAdminQuestionsEditor);
         document.getElementById("adminPartFilterSelect").addEventListener("change", renderAdminQuestionsEditor);
+        document.getElementById("savePaperPracticalFlagsBtn").addEventListener("click", async () => {
+          const paperId = document.getElementById("adminPaperSelect").value;
+          const paper = papers.find(p => p.id === paperId);
+          if (!paper) return;
+          paper.practicalParts = {
+            A: document.getElementById("paperPracA").checked,
+            B: document.getElementById("paperPracB").checked,
+            C: document.getElementById("paperPracC").checked
+          };
+          await persistPaperUpdate(paper, `Updated Supervisor Practical checkpoints for "${paper.title}"`);
+          alert("Supervisor Practical checkpoints saved!");
+        });
+
         document.getElementById("addNewQuestionBtn").addEventListener("click", () => {
           const paperId = document.getElementById("adminPaperSelect").value || papers[0].id;
           openQuestionEditorModal(paperId, "partA", -1);
@@ -2226,9 +2531,21 @@
         document.getElementById("openUploadPaperModalBtn").addEventListener("click", () => {
           document.getElementById("newPaperTitleInput").value = "";
           document.getElementById("newPaperJsonInput").value = "";
+          document.getElementById("newPaperPracA").checked = false;
+          document.getElementById("newPaperPracB").checked = false;
+          document.getElementById("newPaperPracC").checked = true;
           const modal = document.getElementById("uploadPaperModal");
           modal.classList.remove("hidden");
           modal.classList.add("flex");
+        });
+        document.getElementById("copySampleJsonBtn").addEventListener("click", () => {
+          const sample = JSON.stringify({
+            partA: [{ id: "A1", type: "mcq", marks: 1, prompt: "Sample Part A question?", options: ["Option A", "Option B", "Option C", "Option D"], correctIndex: 0, explanation: "SOP explanation why wrong answers are incorrect." }],
+            partB: [{ id: "B1", type: "scenario", marks: 3, prompt: "Sample Part B patient scenario?", options: ["Action 1", "Action 2", "Action 3", "Action 4"], correctIndex: 1, explanation: "SOP scenario explanation." }],
+            partC: [{ id: "C1", section: "Practical", marks: 2, prompt: "Sample Part C practical question?", key: "Supervisor marking key." }]
+          }, null, 2);
+          navigator.clipboard.writeText(sample);
+          alert("Sample JSON Template copied! Paste it into the JSON box and customize your questions.");
         });
         document.getElementById("closeUploadPaperX").addEventListener("click", () => {
           document.getElementById("uploadPaperModal").classList.add("hidden");
@@ -2250,9 +2567,16 @@
           const rawJson = document.getElementById("newPaperJsonInput").value.trim();
           if (!title) { alert("Please enter a title for the new exam paper."); return; }
 
+          const practicalParts = {
+            A: document.getElementById("newPaperPracA").checked,
+            B: document.getElementById("newPaperPracB").checked,
+            C: document.getElementById("newPaperPracC").checked
+          };
+
           let newPaper = {
             id: "paper_" + Date.now(),
             title,
+            practicalParts,
             partA: [],
             partB: [],
             partC: [],
@@ -2263,11 +2587,18 @@
           if (rawJson) {
             try {
               const parsed = JSON.parse(rawJson);
-              newPaper.partA = parsed.partA || [];
-              newPaper.partB = parsed.partB || [];
-              newPaper.partC = parsed.partC || [];
+              // Automatically sort questions into partA, partB, and partC
+              if (Array.isArray(parsed.questions)) {
+                newPaper.partA = parsed.questions.filter(q => String(q.part || q.id || "").toUpperCase().startsWith("A"));
+                newPaper.partB = parsed.questions.filter(q => String(q.part || q.id || "").toUpperCase().startsWith("B"));
+                newPaper.partC = parsed.questions.filter(q => String(q.part || q.id || "").toUpperCase().startsWith("C"));
+              } else {
+                newPaper.partA = Array.isArray(parsed.partA) ? parsed.partA : [];
+                newPaper.partB = Array.isArray(parsed.partB) ? parsed.partB : [];
+                newPaper.partC = Array.isArray(parsed.partC) ? parsed.partC : [];
+              }
             } catch (_) {
-              alert("Invalid JSON format.");
+              alert("Invalid JSON format. Please check your JSON key syntax.");
               return;
             }
           }
@@ -2275,7 +2606,7 @@
           papers.push(newPaper);
           localStorage.setItem(STORAGE_KEYS.PAPERS, JSON.stringify(papers));
           if (db) await db.collection("ccr_exam_papers").doc(newPaper.id).set(newPaper);
-          await recordSyncEvent("PAPER_ADDED", loggedInSupervisor, `Uploaded new exam paper "${title}"`);
+          await recordSyncEvent("PAPER_ADDED", loggedInSupervisor, `Uploaded new exam paper "${title}" (${newPaper.partA.length} A, ${newPaper.partB.length} B, ${newPaper.partC.length} C)`);
 
           document.getElementById("uploadPaperModal").classList.add("hidden");
           document.getElementById("uploadPaperModal").classList.remove("flex");
