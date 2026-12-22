@@ -568,7 +568,8 @@
       const STORAGE_KEYS = {
         SUBMISSIONS: "dp_ccr_submissions_v3",
         PAPERS: "dp_ccr_papers_v3",
-        PASSCODE: "dp_ccr_admin_passcode_v3"
+        PASSCODE: "dp_ccr_admin_passcode_v3",
+        ACTIVE_EXAM: "dp_ccr_active_exam_v3"
       };
 
       let papers = JSON.parse(localStorage.getItem(STORAGE_KEYS.PAPERS) || "null") || [DEFAULT_PAPER];
@@ -580,6 +581,63 @@
       let currentExam = null;
       let timerInterval = null;
       let activeSubmissionDetailId = null;
+
+      // Save / Clear Active Exam State for Reload Recovery
+      function persistActiveExam() {
+        if (!currentExam) {
+          localStorage.removeItem(STORAGE_KEYS.ACTIVE_EXAM);
+          return;
+        }
+        try {
+          localStorage.setItem(STORAGE_KEYS.ACTIVE_EXAM, JSON.stringify(currentExam));
+        } catch (err) {
+          console.warn("Session persist warning:", err);
+        }
+      }
+
+      function clearActiveExam() {
+        currentExam = null;
+        localStorage.removeItem(STORAGE_KEYS.ACTIVE_EXAM);
+      }
+
+      function restoreActiveExamIfAny() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEYS.ACTIVE_EXAM);
+          if (!raw) return false;
+          const saved = JSON.parse(raw);
+          if (!saved || !saved.id || !saved.candidateName || !Array.isArray(saved.objectiveQueue)) {
+            localStorage.removeItem(STORAGE_KEYS.ACTIVE_EXAM);
+            return false;
+          }
+
+          currentExam = saved;
+          currentExam.locked = false;
+          if (!currentExam.partCDrafts) currentExam.partCDrafts = {};
+
+          // Sync currentIndex with number of answered objective items in case reload happened mid-transition
+          if (Array.isArray(currentExam.objectiveResponses)) {
+            currentExam.currentIndex = currentExam.objectiveResponses.length;
+          }
+
+          startTimer();
+
+          if (currentExam.stage === "partC" || currentExam.currentIndex >= currentExam.objectiveQueue.length) {
+            currentExam.stage = "partC";
+            persistActiveExam();
+            enterPartC();
+          } else {
+            currentExam.stage = "objective";
+            document.getElementById("objCandidateLabel").textContent = `Candidate: ${currentExam.candidateName}`;
+            showView("viewObjective");
+            renderCurrentObjectiveQuestion();
+          }
+          return true;
+        } catch (err) {
+          console.warn("Session restore failed:", err);
+          localStorage.removeItem(STORAGE_KEYS.ACTIVE_EXAM);
+          return false;
+        }
+      }
 
       function subscribeToCloudData() {
         if (!db) return;
@@ -671,9 +729,13 @@
         const pill = document.getElementById("liveTimerPill");
         pill.classList.remove("hidden");
         pill.classList.add("flex");
+        if (currentExam) {
+          currentExam.elapsedSeconds = Math.max(0, Math.floor((Date.now() - currentExam.startTime) / 1000));
+          document.getElementById("timerDisplay").textContent = formatDuration(currentExam.elapsedSeconds);
+        }
         timerInterval = setInterval(() => {
           if (!currentExam) return;
-          currentExam.elapsedSeconds = Math.floor((Date.now() - currentExam.startTime) / 1000);
+          currentExam.elapsedSeconds = Math.max(0, Math.floor((Date.now() - currentExam.startTime) / 1000));
           document.getElementById("timerDisplay").textContent = formatDuration(currentExam.elapsedSeconds);
         }, 1000);
       }
@@ -719,15 +781,18 @@
           examDate: examDate,
           paperId: paper.id,
           paperTitle: paper.title,
+          stage: "objective",
           startTime: Date.now(),
           elapsedSeconds: 0,
           objectiveQueue: objectiveQueue,
           currentIndex: 0,
           locked: false,
           objectiveResponses: [],
-          partCItems: paper.partC || []
+          partCItems: paper.partC || [],
+          partCDrafts: {}
         };
 
+        persistActiveExam();
         document.getElementById("objCandidateLabel").textContent = `Candidate: ${name}`;
         document.getElementById("timerDisplay").textContent = "00:00";
         startTimer();
@@ -788,6 +853,17 @@
           maxMarks: q.marks
         });
 
+        // Save progress immediately so any reload during the 3.5s pause advances safely to the next question
+        const nextIdx = currentExam.currentIndex + 1;
+        const snapshotForStorage = {
+          ...currentExam,
+          currentIndex: nextIdx,
+          stage: nextIdx >= currentExam.objectiveQueue.length ? "partC" : "objective"
+        };
+        try {
+          localStorage.setItem(STORAGE_KEYS.ACTIVE_EXAM, JSON.stringify(snapshotForStorage));
+        } catch (e) {}
+
         const container = document.getElementById("objOptionsContainer");
         const buttons = container.querySelectorAll("button");
         buttons.forEach((btn, idx) => {
@@ -819,16 +895,25 @@
         }
 
         setTimeout(() => {
-          currentExam.currentIndex += 1;
+          if (!currentExam) return;
+          currentExam.currentIndex = nextIdx;
           if (currentExam.currentIndex < currentExam.objectiveQueue.length) {
+            currentExam.stage = "objective";
+            persistActiveExam();
             renderCurrentObjectiveQuestion();
           } else {
+            currentExam.stage = "partC";
+            persistActiveExam();
             enterPartC();
           }
         }, 3500);
       }
 
       function enterPartC() {
+        currentExam.stage = "partC";
+        if (!currentExam.partCDrafts) currentExam.partCDrafts = {};
+        persistActiveExam();
+
         document.getElementById("partCCandidateName").textContent = currentExam.candidateName;
         const container = document.getElementById("partCQuestionsContainer");
         container.innerHTML = currentExam.partCItems.map((item) => `
@@ -845,6 +930,20 @@
           </div>
         `).join("");
 
+        // Restore saved drafts & auto-save on every keystroke
+        container.querySelectorAll("textarea[data-partc-id]").forEach(ta => {
+          const qid = ta.dataset.partcId;
+          if (currentExam.partCDrafts[qid]) {
+            ta.value = currentExam.partCDrafts[qid];
+          }
+          ta.addEventListener("input", () => {
+            if (!currentExam) return;
+            if (!currentExam.partCDrafts) currentExam.partCDrafts = {};
+            currentExam.partCDrafts[qid] = ta.value;
+            persistActiveExam();
+          });
+        });
+
         showView("viewPartC");
       }
 
@@ -854,7 +953,7 @@
         document.getElementById("liveTimerPill").classList.add("hidden");
         document.getElementById("liveTimerPill").classList.remove("flex");
 
-        const finalSeconds = Math.floor((Date.now() - currentExam.startTime) / 1000);
+        const finalSeconds = Math.max(1, Math.floor((Date.now() - currentExam.startTime) / 1000));
         const textareas = document.querySelectorAll("textarea[data-partc-id]");
         const partCAnswers = [];
         textareas.forEach(ta => {
@@ -904,7 +1003,7 @@
         document.getElementById("doneDuration").textContent = record.durationFormatted;
         document.getElementById("doneObjScore").textContent = `${objTotal.toFixed(2)} / 70.00`;
 
-        currentExam = null;
+        clearActiveExam();
         showView("viewComplete");
       }
 
@@ -941,7 +1040,6 @@
 
       function openAdminDashboard() {
         activeSubmissionDetailId = null;
-        // Always switch view first so any rendering edge case never blocks Admin Portal entry
         showView("viewAdmin");
         switchAdminTab("submissions");
         document.getElementById("submissionsListCard").classList.remove("hidden");
@@ -1204,9 +1302,15 @@
         populatePaperDropdowns();
         initFirebase();
 
+        // Automatically resume in-progress exam if the page was refreshed
+        restoreActiveExamIfAny();
+
         document.getElementById("startExamBtn").addEventListener("click", beginAssessment);
         document.getElementById("submitAssessmentBtn").addEventListener("click", submitFullAssessment);
-        document.getElementById("returnHomeBtn").addEventListener("click", () => showView("viewLanding"));
+        document.getElementById("returnHomeBtn").addEventListener("click", () => {
+          clearActiveExam();
+          showView("viewLanding");
+        });
 
         document.getElementById("headerAdminBtn").addEventListener("click", openAdminLoginModal);
         document.getElementById("landingAdminLink").addEventListener("click", openAdminLoginModal);
@@ -1217,7 +1321,11 @@
           if (e.key === "Enter") verifyAdminPasscode();
         });
 
-        document.getElementById("exitAdminBtn").addEventListener("click", () => showView("viewLanding"));
+        document.getElementById("exitAdminBtn").addEventListener("click", () => {
+          if (!restoreActiveExamIfAny()) {
+            showView("viewLanding");
+          }
+        });
         document.querySelectorAll(".admin-tab-btn").forEach(btn => {
           btn.addEventListener("click", () => switchAdminTab(btn.dataset.adminTab));
         });
