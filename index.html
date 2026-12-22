@@ -8,7 +8,6 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
-  <!-- Firebase Compat SDK for seamless static GitHub Pages & file protocol compatibility -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <style>
@@ -106,7 +105,6 @@
         </div>
 
         <div class="p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
-          <!-- Left: Candidate Form -->
           <div class="lg:col-span-6 space-y-5">
             <div class="flex items-start justify-between gap-3">
               <div>
@@ -158,7 +156,6 @@
             </div>
           </div>
 
-          <!-- Right: Concise Examination Structure -->
           <div class="lg:col-span-6 bg-[#FAF8F5] rounded-2xl border border-amber-900/15 p-6 flex flex-col justify-between space-y-5">
             <div>
               <h4 class="font-display font-bold text-base text-purple-950 flex items-center gap-2">
@@ -205,7 +202,6 @@
 
     <!-- ==================== VIEW 2: OBJECTIVE EXAM ENGINE (PARTS A & B) ==================== -->
     <section id="viewObjective" class="hidden space-y-5">
-      <!-- Progress Bar -->
       <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
         <div class="flex items-center justify-between text-xs font-bold text-slate-600 mb-2">
           <span id="objCandidateLabel" class="text-purple-950">Candidate: —</span>
@@ -216,7 +212,6 @@
         </div>
       </div>
 
-      <!-- Question Card -->
       <div class="bg-white rounded-2xl shadow-md border border-purple-900/10 overflow-hidden">
         <div class="bg-gradient-to-r from-[#2E064F] to-[#4C1D95] px-5 py-3.5 flex items-center justify-between gap-2">
           <div class="flex items-center gap-2.5">
@@ -228,11 +223,7 @@
 
         <div class="p-5 sm:p-7 space-y-5">
           <div id="objQuestionPrompt" class="text-base sm:text-lg font-bold text-slate-900 leading-relaxed whitespace-pre-line"></div>
-
-          <!-- Post-Selection Explanation Banner (Hidden before answer is clicked) -->
           <div id="objFeedbackBanner" class="hidden rounded-xl p-4 border text-xs sm:text-sm leading-relaxed"></div>
-
-          <!-- Options Container (Clean full-width cards, color-only feedback) -->
           <div id="objOptionsContainer" class="space-y-3"></div>
         </div>
 
@@ -338,7 +329,6 @@
           <div id="submissionsTableContainer" class="divide-y divide-slate-100"></div>
         </div>
 
-        <!-- Detailed Transcript & Supervisor Marking Drawer -->
         <div id="transcriptDetailCard" class="hidden bg-white rounded-2xl shadow-md border border-purple-900/15 overflow-hidden print-shadow-none">
           <div class="bg-gradient-to-r from-[#2E064F] to-[#4C1D95] px-6 py-4 flex flex-wrap items-center justify-between gap-3 text-white">
             <div>
@@ -365,7 +355,7 @@
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <h3 class="font-display font-bold text-base text-slate-900">Manage Answer Keys & Future Papers</h3>
-              <p class="text-xs text-slate-500">Confirm unconfirmed MCQ answers or create a new paper for future intake.</p>
+              <p class="text-xs text-slate-500">Confirm unconfirmed MCQ answers or update answer keys across all devices.</p>
             </div>
             <select id="adminPaperSelect" class="rounded-xl border border-slate-300 px-3.5 py-2 text-xs font-bold text-slate-800"></select>
           </div>
@@ -399,7 +389,7 @@
 
   </main>
 
-  <!-- ==================== ADMIN LOGIN MODAL (SECURE - NO EXPOSED PIN OR RESET) ==================== -->
+  <!-- ==================== ADMIN LOGIN MODAL ==================== -->
   <div id="adminLoginModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/65 backdrop-blur-xs p-4">
     <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-purple-900/15 overflow-hidden">
       <div class="p-6 space-y-4">
@@ -418,7 +408,7 @@
         </p>
 
         <div>
-          <input id="adminPasscodeInput" type="password" placeholder="Enter supervisor PIN / passcode"
+          <input id="adminPasscodeInput" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Enter supervisor PIN / passcode"
             class="w-full rounded-xl border-2 border-purple-900/25 px-4 py-3 text-sm font-semibold text-slate-900 focus:outline-none focus:border-purple-800" />
           <p id="adminLoginError" class="hidden text-xs font-bold text-red-600 mt-2">Incorrect supervisor PIN. Please try again.</p>
         </div>
@@ -438,7 +428,6 @@
   <!-- ==================== APPLICATION SCRIPT ==================== -->
   <script>
     (function () {
-      // 1. LIVE FIREBASE CONFIGURATION (dr-prevents-ccr-exam)
       const FIREBASE_CONFIG = {
         apiKey: "AIzaSyArykBQ0_HmPH1YCu0xpkHg9IYxSd4fvmU",
         authDomain: "dr-prevents-ccr-exam.firebaseapp.com",
@@ -449,7 +438,6 @@
       };
 
       let db = null;
-      let cloudConnected = false;
 
       function initFirebase() {
         const badge = document.getElementById('cloudStatusBadge');
@@ -461,7 +449,6 @@
               firebase.initializeApp(FIREBASE_CONFIG);
             }
             db = firebase.firestore();
-            cloudConnected = true;
             badge.className = "inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-400/40";
             dot.className = "w-2 h-2 rounded-full bg-emerald-400";
             text.textContent = "Cloud Sync Active";
@@ -475,7 +462,6 @@
         }
       }
 
-      // 2. OFFICIAL DEFAULT QUESTION BANK (100.00 MARKS TOTAL: PART A 30 + PART B 40 + PART C 30)
       const CRITICAL_ERRORS_LIST = [
         "Quoting PEP price before qualifying exposure time & mode",
         "Delaying a PEP or distressed patient",
@@ -489,535 +475,62 @@
       const DEFAULT_PAPER = {
         id: "ccr-official-2026-v3",
         title: "CCR New Staff Assessment — Official Paper (100 Marks)",
-        // Part A: 40 questions x 0.75 = 30.00 Marks
         partA: [
-          {
-            id: "A1", type: "mcq", marks: 0.75,
-            prompt: "1. What is the CCR formula?",
-            options: [
-              "Read, Answer, Close, Tag",
-              "Pick up, Read, Probe, Answer, Next step, Tag, Close",
-              "Pick up, Price, Book, Close",
-              "Read, Probe, Escalate, Close"
-            ],
-            correctIndex: 1,
-            explanation: "The complete CCR workflow is: Pick up, Read, Probe, Answer, Next step, Tag, Close."
-          },
-          {
-            id: "A2", type: "mcq", marks: 0.75,
-            prompt: "2. Which spelling of the clinic name is correct in a patient message?",
-            options: ["Dr Pevents", "Dr Prevent", "Dr Prevents", "Dr Prevention"],
-            correctIndex: 2,
-            explanation: "The official spelling in all patient messages is 'Dr Prevents'."
-          },
-          {
-            id: "A3", type: "mcq", marks: 0.75,
-            prompt: "3. What is the target handoff time during the day (08:00 to 20:00)?",
-            options: ["5 minutes or less", "10 minutes or less", "20 minutes or less", "30 minutes or less"],
-            correctIndex: 1,
-            explanation: "Daytime handoff target (08:00 to 20:00) is 10 minutes or less."
-          },
-          {
-            id: "A4", type: "mcq", marks: 0.75,
-            prompt: "4. What is the target handoff time at night (20:00 to 08:00)?",
-            options: ["5 minutes or less", "15 minutes or less", "30 minutes or less", "45 minutes or less"],
-            correctIndex: 1,
-            explanation: "Nighttime handoff target (20:00 to 08:00) is 15 minutes or less."
-          },
-          {
-            id: "A5", type: "mcq", marks: 0.75,
-            prompt: "5. Where must you reply to patients?",
-            options: ["In respond.io", "In the WhatsApp phone app", "Either, it does not matter", "By SMS"],
-            correctIndex: 0,
-            explanation: "All patient replies must be sent inside respond.io so ownership, tags, and history are logged."
-          },
-          {
-            id: "A6", type: "mcq", marks: 0.75,
-            prompt: "6. How do you find approved snippets in respond.io?",
-            options: ["Type /", "Type #", "Close the chat", "Change the owner"],
-            correctIndex: 0,
-            explanation: "Typing '/' in the respond.io message box opens the approved snippet library."
-          },
-          {
-            id: "A7", type: "mcq", marks: 0.75,
-            prompt: "7. A new patient's chat is assigned to the AI or a colleague by round robin. What do you do before your first reply?",
-            options: [
-              "Nothing, just reply",
-              "Ask the supervisor to reassign it",
-              "Click Assign to me (or Takeover if the AI has it)",
-              "Reply from the WhatsApp phone app"
-            ],
-            correctIndex: 2,
-            explanation: "Always click 'Assign to me' (or 'Takeover' if held by AI) before sending your first reply so the chat is properly owned."
-          },
-          {
-            id: "A8", type: "mcq", marks: 0.75,
-            prompt: "8. A colleague's patient writes while that colleague is off shift. What do you do?",
-            options: [
-              "Leave it until the colleague is back",
-              "Reply, leave it assigned to the colleague, and add an internal comment",
-              "Reassign the patient to yourself",
-              "Close the chat"
-            ],
-            correctIndex: 1,
-            explanation: "Assist the patient promptly, keep ownership with your colleague, and log an internal comment summarizing what happened."
-          },
-          {
-            id: "A9", type: "mcq", marks: 0.75,
-            prompt: "9. Who may reassign a patient to another agent?",
-            options: ["Any agent", "Only Sandhhya or Yuga", "The AI agent", "The patient"],
-            correctIndex: 1,
-            explanation: "Only supervisors Sandhhya or Yuga are authorized to reassign patients between agents."
-          },
-          {
-            id: "A10", type: "mcq", marks: 0.75,
-            prompt: "10. A patient on the General Line asks, \"Can I book online?\" What does online booking mean?",
-            options: [
-              "A video consultation with a doctor",
-              "Booking a clinic consultation through the WhatsApp General Line",
-              "A phone consultation with a nurse",
-              "Booking through an email form"
-            ],
-            correctIndex: 1,
-            explanation: "Online booking at Dr Prevents means scheduling an in-clinic visit via the WhatsApp General Line."
-          },
-          {
-            id: "A11", type: "mcq", marks: 0.75,
-            prompt: "11. A patient says, \"I need PEP.\" What do you do first?",
-            options: [
-              "Give the price",
-              "Send a branch list",
-              "Ask when the exposure happened and what type it was",
-              "Ask them to wait for a callback"
-            ],
-            correctIndex: 2,
-            explanation: "Never quote PEP prices first—always qualify when the last exposure occurred (72-hour window) and the mode of exposure."
-          },
-          {
-            id: "A12", type: "mcq", marks: 0.75,
-            prompt: "12. For which services is \"Is that within your budget?\" required?",
-            options: ["All services", "PEP and STD only", "DNA only", "Lipoma and cryosurgery only"],
-            correctIndex: 1,
-            explanation: "Checking budget ('Is that within your budget?') is required specifically for PEP and STD packages."
-          },
-          {
-            id: "A13", type: "mcq", marks: 0.75,
-            prompt: "13. Which blood test package is marked most popular?",
-            options: ["Iron Man / Lady", "Executive Wellness", "Cancer Wellness", "iPrevents Essential"],
-            correctIndex: 1,
-            explanation: "Executive Wellness is marked as the most popular blood test package."
-          },
-          {
-            id: "A14", type: "mcq", marks: 0.75,
-            prompt: "14. What is the price of the Iron Man / Lady package?",
-            options: ["RM400", "RM600", "RM990", "RM1,400"],
-            correctIndex: 2,
-            explanation: "The Iron Man / Lady health screening package is priced at RM990."
-          },
-          {
-            id: "A15", type: "mcq", marks: 0.75,
-            prompt: "15. A patient asks, \"Which branch is near me?\" What do you do?",
-            options: [
-              "Send every branch",
-              "Ask their area, then recommend 1 to 2 branches",
-              "Recommend the busiest branch",
-              "Ask them to search Maps"
-            ],
-            correctIndex: 1,
-            explanation: "Ask for the patient's area first, then recommend the 1 to 2 most convenient branches."
-          },
-          {
-            id: "A16", type: "mcq", marks: 0.75,
-            prompt: "16. A patient asks what their result means. What do you do?",
-            options: ["Explain it simply", "Search online", "Escalate to the doctor", "Tell them it is probably fine"],
-            correctIndex: 2,
-            explanation: "CCR staff must never interpret lab results—always escalate result interpretation to the doctor."
-          },
-          {
-            id: "A17", type: "mcq", marks: 0.75,
-            prompt: "17. Where are DNA samples collected?",
-            options: [
-              "Any branch the patient prefers",
-              "PJ Old Town, unless Dr Vicky approves another branch in the group first",
-              "The nearest branch to the patient",
-              "Puchong"
-            ],
-            correctIndex: 1,
-            explanation: "DNA sample collection is done at PJ Old Town unless Dr Vicky approves another branch in the group first."
-          },
-          {
-            id: "A18", type: "mcq", marks: 0.75,
-            prompt: "18. When is a non-legal DNA report due?",
-            options: [
-              "7 working days after collection",
-              "7 working days after the sample reached the lab",
-              "14 working days after the sample reached the lab",
-              "1 working day after dispatch"
-            ],
-            correctIndex: 1,
-            explanation: "Non-legal DNA reports take 7 working days from the date the sample reaches the laboratory."
-          },
-          {
-            id: "A19", type: "mcq", marks: 0.75,
-            prompt: "19. You have just sent a chase and the patient has not answered. Which \"Follow-up done\" result do you pick?",
-            options: ["No reply after 24h", "Declined", "Chased, waiting", "Still deciding"],
-            correctIndex: 2,
-            explanation: "Immediately after sending a follow-up chase, select 'Chased, waiting'."
-          },
-          {
-            id: "A20", type: "mcq", marks: 0.75,
-            prompt: "20. When is \"No reply after 24h\" the correct result?",
-            options: [
-              "Straight after sending the chase",
-              "Only after the 24h check-back, if there is still no answer",
-              "When the patient read the message but did not reply",
-              "Whenever the chat is closed"
-            ],
-            correctIndex: 1,
-            explanation: "'No reply after 24h' is recorded only after the 24-hour check-back bell if the patient still has not replied."
-          },
-          {
-            id: "A21", type: "mcq", marks: 0.75,
-            prompt: "21. A chat gets the FU due tag and nobody runs \"Follow-up done\" for 2 hours. What happens?",
-            options: [
-              "Nothing",
-              "The AI sends the patient a reminder",
-              "An internal comment alerts Yuga and Sandhhya",
-              "The chat is closed automatically"
-            ],
-            correctIndex: 2,
-            explanation: "If 'Follow-up done' is not run within 2 hours of an FU due tag, an internal escalation alert notifies Yuga and Sandhhya."
-          },
-          {
-            id: "A22", type: "mcq", marks: 0.75,
-            prompt: "22. Why is \"20 hours\" the last free-text option in \"Follow up later\"?",
-            options: [
-              "The shortcut stops after 20 hours",
-              "It is still inside WhatsApp's 24-hour window; \"3 days\" needs an approved template",
-              "Patients sleep for 20 hours",
-              "The supervisor checks at 20 hours"
-            ],
-            correctIndex: 1,
-            explanation: "20 hours keeps the follow-up safely inside WhatsApp's 24-hour customer service window; longer intervals require an approved template."
-          },
-          {
-            id: "A23", type: "mcq", marks: 0.75,
-            prompt: "23. You run \"Follow up later\" on a chat assigned to you. Who gets the reminder?",
-            options: [
-              "The supervisor",
-              "You, as FU Agent (you also become the Owner)",
-              "The AI agent",
-              "The whole team"
-            ],
-            correctIndex: 1,
-            explanation: "Running 'Follow up later' assigns you as the FU Agent and Owner so you receive the reminder."
-          },
-          {
-            id: "A24", type: "mcq", marks: 0.75,
-            prompt: "24. Which contacts must be left out of generic daily follow-ups?",
-            options: [
-              "Lipoma-tagged contacts",
-              "PEP-tagged contacts",
-              "Contacts in Clinic Appointment",
-              "Contacts from Meta ads"
-            ],
-            correctIndex: 1,
-            explanation: "PEP-tagged contacts require discreet personal handling and must be excluded from generic daily broadcasts."
-          },
-          {
-            id: "A25", type: "mcq", marks: 0.75,
-            prompt: "25. A patient comes in through Meta ad 6Q7RLJFL5. Which campaign tag is correct?",
-            options: [
-              "The diagnosis the patient describes",
-              "skin",
-              "cryosurgery_meta",
-              "No tag"
-            ],
-            correctIndex: 2,
-            explanation: "Meta ad 6Q7RLJFL5 corresponds to the 'cryosurgery_meta' campaign tag."
-          },
-          {
-            id: "A26", type: "mcq", marks: 0.75,
-            prompt: "26. A patient on the RM249 8-point package asks about the ultrasound that comes with it. How do you tag the chat?",
-            options: [
-              "8 point_meta plus an ultrasound tag",
-              "8 point_meta only",
-              "Ultrasound tag only",
-              "No tag"
-            ],
-            correctIndex: 0,
-            explanation: "Apply both the '8 point_meta' campaign tag and the 'ultrasound' service tag."
-          },
-          {
-            id: "A27", type: "mcq", marks: 0.75,
-            prompt: "27. What must the chat owner add before closing a chat?",
-            options: [
-              "A closing summary",
-              "The service tag (and the approved campaign tag where it applies)",
-              "A new lifecycle of Customer",
-              "Nothing"
-            ],
-            correctIndex: 1,
-            explanation: "Before closing any chat, the owner must apply the service tag (and approved campaign tag if applicable)."
-          },
-          {
-            id: "A28", type: "mcq", marks: 0.75,
-            prompt: "28. When may you move a patient to the Clinic Appointment lifecycle?",
-            options: [
-              "When the patient says \"maybe tomorrow\"",
-              "When a branch, date and time are agreed",
-              "As soon as you send the /appt snippet",
-              "When the chat is closed"
-            ],
-            correctIndex: 1,
-            explanation: "Move a contact to 'Clinic Appointment' only after branch, date, and time are confirmed."
-          },
-          {
-            id: "A29", type: "mcq", marks: 0.75,
-            prompt: "29. Which of these proves that a patient attended?",
-            options: [
-              "Lifecycle set to Customer",
-              "The chat was closed",
-              "The registration form was filled in",
-              "A billed visit in Plato"
-            ],
-            correctIndex: 3,
-            explanation: "Only a billed visit recorded in Plato confirms actual patient attendance."
-          },
-          {
-            id: "A30", type: "mcq", marks: 0.75,
-            prompt: "30. How should you handle STD pricing?",
-            options: [
-              "Quote the cheapest test only",
-              "Start from the comprehensive option, then tailor to budget",
-              "Refuse to give a price",
-              "Escalate every STD price"
-            ],
-            correctIndex: 1,
-            explanation: "Present the comprehensive STD panel first, check if it fits their budget, and then tailor options."
-          },
-          // Handle or Escalate (A31 - A40) — Clean Handle / Escalate options with no hints
-          {
-            id: "A31", type: "he", marks: 0.75,
-            prompt: "31. Handle or Escalate:\nPatient enquiry: \"How much is Executive Wellness?\"",
-            options: ["Handle", "Escalate"],
-            correctIndex: 0,
-            explanation: "Handle — Standard blood test package pricing is handled directly by CCR."
-          },
-          {
-            id: "A32", type: "he", marks: 0.75,
-            prompt: "32. Handle or Escalate:\nPatient enquiry: \"How much is circumcision?\"",
-            options: ["Handle", "Escalate"],
-            correctIndex: 1,
-            explanation: "Escalate — Circumcision procedure pricing requires clinical escalation."
-          },
-          {
-            id: "A33", type: "he", marks: 0.75,
-            prompt: "33. Handle or Escalate:\nPatient enquiry: \"Can I book tomorrow?\"",
-            options: ["Handle", "Escalate"],
-            correctIndex: 0,
-            explanation: "Handle — Appointment scheduling is handled directly by CCR."
-          },
-          {
-            id: "A34", type: "he", marks: 0.75,
-            prompt: "34. Handle or Escalate:\nPatient enquiry: \"I'm unhappy with your service.\"",
-            options: ["Handle", "Escalate"],
-            correctIndex: 1,
-            explanation: "Escalate — Acknowledge the patient's concern politely first, then escalate complaints to the supervisor."
-          },
-          {
-            id: "A35", type: "he", marks: 0.75,
-            prompt: "35. Handle or Escalate:\nPatient enquiry: \"Which branch is near me?\"",
-            options: ["Handle", "Escalate"],
-            correctIndex: 0,
-            explanation: "Handle — Ask the patient's area and recommend 1 to 2 nearby branches."
-          },
-          {
-            id: "A36", type: "he", marks: 0.75,
-            prompt: "36. Handle or Escalate:\nPatient enquiry: \"What medicine should I take for this rash?\"",
-            options: ["Handle", "Escalate"],
-            correctIndex: 1,
-            explanation: "Escalate — Prescribing or recommending medication is medical advice and must go to the doctor."
-          },
-          {
-            id: "A37", type: "he", marks: 0.75,
-            prompt: "37. Handle or Escalate:\nPatient enquiry: \"Can my company be billed for this?\"",
-            options: ["Handle", "Escalate"],
-            correctIndex: 1,
-            explanation: "Escalate — Corporate billing / panel arrangements must be escalated for verification."
-          },
-          {
-            id: "A38", type: "he", marks: 0.75,
-            prompt: "38. Handle or Escalate:\nPatient enquiry: \"What time do you close?\"",
-            options: ["Handle", "Escalate"],
-            correctIndex: 0,
-            explanation: "Handle — Klinik Dr. Prevents operates 24 hours; CCR answers operating hours directly."
-          },
-          {
-            id: "A39", type: "he", marks: 0.75,
-            prompt: "39. Handle or Escalate:\nPatient enquiry: \"How much is NIPT?\"",
-            options: ["Handle", "Escalate"],
-            correctIndex: 1,
-            explanation: "Escalate — NIPT prenatal testing enquiries require escalation."
-          },
-          {
-            id: "A40", type: "he", marks: 0.75,
-            prompt: "40. Handle or Escalate:\nPatient enquiry: \"The court ordered a DNA test.\"",
-            options: ["Handle", "Escalate"],
-            correctIndex: 1,
-            explanation: "Escalate — Legal / court-ordered DNA cases must be escalated."
-          }
+          { id: "A1", type: "mcq", marks: 0.75, prompt: "1. What is the CCR formula?", options: ["Read, Answer, Close, Tag", "Pick up, Read, Probe, Answer, Next step, Tag, Close", "Pick up, Price, Book, Close", "Read, Probe, Escalate, Close"], correctIndex: 1, explanation: "The complete CCR workflow is: Pick up, Read, Probe, Answer, Next step, Tag, Close." },
+          { id: "A2", type: "mcq", marks: 0.75, prompt: "2. Which spelling of the clinic name is correct in a patient message?", options: ["Dr Pevents", "Dr Prevent", "Dr Prevents", "Dr Prevention"], correctIndex: 2, explanation: "The official spelling in all patient messages is 'Dr Prevents'." },
+          { id: "A3", type: "mcq", marks: 0.75, prompt: "3. What is the target handoff time during the day (08:00 to 20:00)?", options: ["5 minutes or less", "10 minutes or less", "20 minutes or less", "30 minutes or less"], correctIndex: 1, explanation: "Daytime handoff target (08:00 to 20:00) is 10 minutes or less." },
+          { id: "A4", type: "mcq", marks: 0.75, prompt: "4. What is the target handoff time at night (20:00 to 08:00)?", options: ["5 minutes or less", "15 minutes or less", "30 minutes or less", "45 minutes or less"], correctIndex: 1, explanation: "Nighttime handoff target (20:00 to 08:00) is 15 minutes or less." },
+          { id: "A5", type: "mcq", marks: 0.75, prompt: "5. Where must you reply to patients?", options: ["In respond.io", "In the WhatsApp phone app", "Either, it does not matter", "By SMS"], correctIndex: 0, explanation: "All patient replies must be sent inside respond.io so ownership, tags, and history are logged." },
+          { id: "A6", type: "mcq", marks: 0.75, prompt: "6. How do you find approved snippets in respond.io?", options: ["Type /", "Type #", "Close the chat", "Change the owner"], correctIndex: 0, explanation: "Typing '/' in the respond.io message box opens the approved snippet library." },
+          { id: "A7", type: "mcq", marks: 0.75, prompt: "7. A new patient's chat is assigned to the AI or a colleague by round robin. What do you do before your first reply?", options: ["Nothing, just reply", "Ask the supervisor to reassign it", "Click Assign to me (or Takeover if the AI has it)", "Reply from the WhatsApp phone app"], correctIndex: 2, explanation: "Always click 'Assign to me' (or 'Takeover' if held by AI) before sending your first reply so the chat is properly owned." },
+          { id: "A8", type: "mcq", marks: 0.75, prompt: "8. A colleague's patient writes while that colleague is off shift. What do you do?", options: ["Leave it until the colleague is back", "Reply, leave it assigned to the colleague, and add an internal comment", "Reassign the patient to yourself", "Close the chat"], correctIndex: 1, explanation: "Assist the patient promptly, keep ownership with your colleague, and log an internal comment summarizing what happened." },
+          { id: "A9", type: "mcq", marks: 0.75, prompt: "9. Who may reassign a patient to another agent?", options: ["Any agent", "Only Sandhhya or Yuga", "The AI agent", "The patient"], correctIndex: 1, explanation: "Only supervisors Sandhhya or Yuga are authorized to reassign patients between agents." },
+          { id: "A10", type: "mcq", marks: 0.75, prompt: "10. A patient on the General Line asks, \"Can I book online?\" What does online booking mean?", options: ["A video consultation with a doctor", "Booking a clinic consultation through the WhatsApp General Line", "A phone consultation with a nurse", "Booking through an email form"], correctIndex: 1, explanation: "Online booking at Dr Prevents means scheduling an in-clinic visit via the WhatsApp General Line." },
+          { id: "A11", type: "mcq", marks: 0.75, prompt: "11. A patient says, \"I need PEP.\" What do you do first?", options: ["Give the price", "Send a branch list", "Ask when the exposure happened and what type it was", "Ask them to wait for a callback"], correctIndex: 2, explanation: "Never quote PEP prices first—always qualify when the last exposure occurred (72-hour window) and the mode of exposure." },
+          { id: "A12", type: "mcq", marks: 0.75, prompt: "12. For which services is \"Is that within your budget?\" required?", options: ["All services", "PEP and STD only", "DNA only", "Lipoma and cryosurgery only"], correctIndex: 1, explanation: "Checking budget ('Is that within your budget?') is required specifically for PEP and STD packages." },
+          { id: "A13", type: "mcq", marks: 0.75, prompt: "13. Which blood test package is marked most popular?", options: ["Iron Man / Lady", "Executive Wellness", "Cancer Wellness", "iPrevents Essential"], correctIndex: 1, explanation: "Executive Wellness is marked as the most popular blood test package." },
+          { id: "A14", type: "mcq", marks: 0.75, prompt: "14. What is the price of the Iron Man / Lady package?", options: ["RM400", "RM600", "RM990", "RM1,400"], correctIndex: 2, explanation: "The Iron Man / Lady health screening package is priced at RM990." },
+          { id: "A15", type: "mcq", marks: 0.75, prompt: "15. A patient asks, \"Which branch is near me?\" What do you do?", options: ["Send every branch", "Ask their area, then recommend 1 to 2 branches", "Recommend the busiest branch", "Ask them to search Maps"], correctIndex: 1, explanation: "Ask for the patient's area first, then recommend the 1 to 2 most convenient branches." },
+          { id: "A16", type: "mcq", marks: 0.75, prompt: "16. A patient asks what their result means. What do you do?", options: ["Explain it simply", "Search online", "Escalate to the doctor", "Tell them it is probably fine"], correctIndex: 2, explanation: "CCR staff must never interpret lab results—always escalate result interpretation to the doctor." },
+          { id: "A17", type: "mcq", marks: 0.75, prompt: "17. Where are DNA samples collected?", options: ["Any branch the patient prefers", "PJ Old Town, unless Dr Vicky approves another branch in the group first", "The nearest branch to the patient", "Puchong"], correctIndex: 1, explanation: "DNA sample collection is done at PJ Old Town unless Dr Vicky approves another branch in the group first." },
+          { id: "A18", type: "mcq", marks: 0.75, prompt: "18. When is a non-legal DNA report due?", options: ["7 working days after collection", "7 working days after the sample reached the lab", "14 working days after the sample reached the lab", "1 working day after dispatch"], correctIndex: 1, explanation: "Non-legal DNA reports take 7 working days from the date the sample reaches the laboratory." },
+          { id: "A19", type: "mcq", marks: 0.75, prompt: "19. You have just sent a chase and the patient has not answered. Which \"Follow-up done\" result do you pick?", options: ["No reply after 24h", "Declined", "Chased, waiting", "Still deciding"], correctIndex: 2, explanation: "Immediately after sending a follow-up chase, select 'Chased, waiting'." },
+          { id: "A20", type: "mcq", marks: 0.75, prompt: "20. When is \"No reply after 24h\" the correct result?", options: ["Straight after sending the chase", "Only after the 24h check-back, if there is still no answer", "When the patient read the message but did not reply", "Whenever the chat is closed"], correctIndex: 1, explanation: "'No reply after 24h' is recorded only after the 24-hour check-back bell if the patient still has not replied." },
+          { id: "A21", type: "mcq", marks: 0.75, prompt: "21. A chat gets the FU due tag and nobody runs \"Follow-up done\" for 2 hours. What happens?", options: ["Nothing", "The AI sends the patient a reminder", "An internal comment alerts Yuga and Sandhhya", "The chat is closed automatically"], correctIndex: 2, explanation: "If 'Follow-up done' is not run within 2 hours of an FU due tag, an internal escalation alert notifies Yuga and Sandhhya." },
+          { id: "A22", type: "mcq", marks: 0.75, prompt: "22. Why is \"20 hours\" the last free-text option in \"Follow up later\"?", options: ["The shortcut stops after 20 hours", "It is still inside WhatsApp's 24-hour window; \"3 days\" needs an approved template", "Patients sleep for 20 hours", "The supervisor checks at 20 hours"], correctIndex: 1, explanation: "20 hours keeps the follow-up safely inside WhatsApp's 24-hour customer service window; longer intervals require an approved template." },
+          { id: "A23", type: "mcq", marks: 0.75, prompt: "23. You run \"Follow up later\" on a chat assigned to you. Who gets the reminder?", options: ["The supervisor", "You, as FU Agent (you also become the Owner)", "The AI agent", "The whole team"], correctIndex: 1, explanation: "Running 'Follow up later' assigns you as the FU Agent and Owner so you receive the reminder." },
+          { id: "A24", type: "mcq", marks: 0.75, prompt: "24. Which contacts must be left out of generic daily follow-ups?", options: ["Lipoma-tagged contacts", "PEP-tagged contacts", "Contacts in Clinic Appointment", "Contacts from Meta ads"], correctIndex: 1, explanation: "PEP-tagged contacts require discreet personal handling and must be excluded from generic daily broadcasts." },
+          { id: "A25", type: "mcq", marks: 0.75, prompt: "25. A patient comes in through Meta ad 6Q7RLJFL5. Which campaign tag is correct?", options: ["The diagnosis the patient describes", "skin", "cryosurgery_meta", "No tag"], correctIndex: 2, explanation: "Meta ad 6Q7RLJFL5 corresponds to the 'cryosurgery_meta' campaign tag." },
+          { id: "A26", type: "mcq", marks: 0.75, prompt: "26. A patient on the RM249 8-point package asks about the ultrasound that comes with it. How do you tag the chat?", options: ["8 point_meta plus an ultrasound tag", "8 point_meta only", "Ultrasound tag only", "No tag"], correctIndex: 0, explanation: "Apply both the '8 point_meta' campaign tag and the 'ultrasound' service tag." },
+          { id: "A27", type: "mcq", marks: 0.75, prompt: "27. What must the chat owner add before closing a chat?", options: ["A closing summary", "The service tag (and the approved campaign tag where it applies)", "A new lifecycle of Customer", "Nothing"], correctIndex: 1, explanation: "Before closing any chat, the owner must apply the service tag (and approved campaign tag if applicable)." },
+          { id: "A28", type: "mcq", marks: 0.75, prompt: "28. When may you move a patient to the Clinic Appointment lifecycle?", options: ["When the patient says \"maybe tomorrow\"", "When a branch, date and time are agreed", "As soon as you send the /appt snippet", "When the chat is closed"], correctIndex: 1, explanation: "Move a contact to 'Clinic Appointment' only after branch, date, and time are confirmed." },
+          { id: "A29", type: "mcq", marks: 0.75, prompt: "29. Which of these proves that a patient attended?", options: ["Lifecycle set to Customer", "The chat was closed", "The registration form was filled in", "A billed visit in Plato"], correctIndex: 3, explanation: "Only a billed visit recorded in Plato confirms actual patient attendance." },
+          { id: "A30", type: "mcq", marks: 0.75, prompt: "30. How should you handle STD pricing?", options: ["Quote the cheapest test only", "Start from the comprehensive option, then tailor to budget", "Refuse to give a price", "Escalate every STD price"], correctIndex: 1, explanation: "Present the comprehensive STD panel first, check if it fits their budget, and then tailor options." },
+          { id: "A31", type: "he", marks: 0.75, prompt: "31. Handle or Escalate:\nPatient enquiry: \"How much is Executive Wellness?\"", options: ["Handle", "Escalate"], correctIndex: 0, explanation: "Handle — Standard blood test package pricing is handled directly by CCR." },
+          { id: "A32", type: "he", marks: 0.75, prompt: "32. Handle or Escalate:\nPatient enquiry: \"How much is circumcision?\"", options: ["Handle", "Escalate"], correctIndex: 1, explanation: "Escalate — Circumcision procedure pricing requires clinical escalation." },
+          { id: "A33", type: "he", marks: 0.75, prompt: "33. Handle or Escalate:\nPatient enquiry: \"Can I book tomorrow?\"", options: ["Handle", "Escalate"], correctIndex: 0, explanation: "Handle — Appointment scheduling is handled directly by CCR." },
+          { id: "A34", type: "he", marks: 0.75, prompt: "34. Handle or Escalate:\nPatient enquiry: \"I'm unhappy with your service.\"", options: ["Handle", "Escalate"], correctIndex: 1, explanation: "Escalate — Acknowledge the patient's concern politely first, then escalate complaints to the supervisor." },
+          { id: "A35", type: "he", marks: 0.75, prompt: "35. Handle or Escalate:\nPatient enquiry: \"Which branch is near me?\"", options: ["Handle", "Escalate"], correctIndex: 0, explanation: "Handle — Ask the patient's area and recommend 1 to 2 nearby branches." },
+          { id: "A36", type: "he", marks: 0.75, prompt: "36. Handle or Escalate:\nPatient enquiry: \"What medicine should I take for this rash?\"", options: ["Handle", "Escalate"], correctIndex: 1, explanation: "Escalate — Prescribing or recommending medication is medical advice and must go to the doctor." },
+          { id: "A37", type: "he", marks: 0.75, prompt: "37. Handle or Escalate:\nPatient enquiry: \"Can my company be billed for this?\"", options: ["Handle", "Escalate"], correctIndex: 1, explanation: "Escalate — Corporate billing / panel arrangements must be escalated for verification." },
+          { id: "A38", type: "he", marks: 0.75, prompt: "38. Handle or Escalate:\nPatient enquiry: \"What time do you close?\"", options: ["Handle", "Escalate"], correctIndex: 0, explanation: "Handle — Klinik Dr. Prevents operates 24 hours; CCR answers operating hours directly." },
+          { id: "A39", type: "he", marks: 0.75, prompt: "39. Handle or Escalate:\nPatient enquiry: \"How much is NIPT?\"", options: ["Handle", "Escalate"], correctIndex: 1, explanation: "Escalate — NIPT prenatal testing enquiries require escalation." },
+          { id: "A40", type: "he", marks: 0.75, prompt: "40. Handle or Escalate:\nPatient enquiry: \"The court ordered a DNA test.\"", options: ["Handle", "Escalate"], correctIndex: 1, explanation: "Escalate — Legal / court-ordered DNA cases must be escalated." }
         ],
-
-        // Part B: 12 Chat Case Scenarios x 3.3333... = 40.00 Marks (Purely hint-free options)
         partB: [
-          {
-            id: "B1", type: "scenario", marks: 3.33,
-            prompt: "1. New patient, General Line (3:00 PM):\n\"Hi, I have a soft lump on my arm. Can I book online? How much?\"\n(Chat is currently assigned to the AI.)",
-            options: [
-              "Reply immediately without taking over, quote RM350 removal directly, and send an online video call link.",
-              "Click Takeover from AI, explain removal starts from RM350 after a doctor's assessment (RM35 day fee), explain online booking means booking a clinic visit via WhatsApp, ask preferred branch/date/time, and apply the lipoma tag.",
-              "Click Takeover from AI, promise RM99 promo removal, and move lifecycle to Clinic Appointment right away.",
-              "Leave assigned to AI, quote RM50 assessment fee, and close the chat."
-            ],
-            correctIndex: 1,
-            explanation: "Correct SOP: Takeover from AI -> quote removal from RM350 subject to doctor assessment (RM35 day assessment fee) -> clarify online booking means booking a clinic visit -> ask branch, date & time -> tag 'lipoma'."
-          },
-          {
-            id: "B2", type: "scenario", marks: 3.33,
-            prompt: "2. STD price, patient hesitates:\nYou quoted an STD test package costing over RM1,000. The patient replies: \"Hmm ok.\"",
-            options: [
-              "Send 'Hi there, following up on the above' and close the chat.",
-              "Ask 'Is that within your budget?', if not offer an option within budget such as the RM500 package, state what it includes, and invite them to come in for a doctor assessment (RM50).",
-              "Lower the RM1,000 package price on your own to close the sale.",
-              "Escalate the chat to Dr Vicky immediately."
-            ],
-            correctIndex: 1,
-            explanation: "Correct SOP: Ask if it is within budget -> offer an option within budget (e.g., RM500 package) and explain what is included -> give the next step (come in for RM50 assessment)."
-          },
-          {
-            id: "B3", type: "scenario", marks: 3.33,
-            prompt: "3. The reminder arrives:\nYou get the \"Follow-up due now\" bell for a cryosurgery patient you quoted 18 hours ago. The patient has not written since.",
-            options: [
-              "Send 'Hi there, following up on the above' and select 'No reply after 24h'.",
-              "Send a warm greeting, ask what is stopping them from proceeding and whether we can help, then run 'Follow-up done' and select 'Chased, waiting'.",
-              "Send an approved 3-day template and close the chat immediately.",
-              "Wait 2 more hours so the supervisor receives an alert."
-            ],
-            correctIndex: 1,
-            explanation: "Correct SOP: Within 24h, send a warm message asking what is stopping them and offering help -> run 'Follow-up done' -> select 'Chased, waiting'."
-          },
-          {
-            id: "B4", type: "scenario", marks: 3.33,
-            prompt: "4. The patient gives a reason:\nThe cryosurgery patient replies: \"A bit expensive, and I'm scared it will hurt.\"",
-            options: [
-              "Promise that numbing cream will be applied so there is zero pain, and waive the assessment fee.",
-              "Acknowledge their concern, explain the doctor assesses first and confirms the exact price before treatment, clarify that lignocaine is used for pain (do not promise numbing cream), and ask for their preferred branch/date/time.",
-              "Tell them cryosurgery is painless and send the /appt snippet immediately.",
-              "Offer the RM99 promo to every spot and move to Clinic Appointment."
-            ],
-            correctIndex: 1,
-            explanation: "Correct SOP: Acknowledge concern -> doctor assesses first & confirms price -> explain lignocaine is used (never promise numbing cream) -> give next step to book."
-          },
-          {
-            id: "B5", type: "scenario", marks: 3.33,
-            prompt: "5. 24h check-back:\nA day after picking \"Chased, waiting\", you get a \"24h check-back\" bell. The patient is still silent and last wrote 2 days ago.",
-            options: [
-              "Send a free-text WhatsApp message asking if they want to book today, then pick 'Still deciding'.",
-              "Check the chat for any reply, record 'No reply after 24h', and do NOT send free-text since it is outside WhatsApp's 24-hour window (use an approved template only if following up).",
-              "Close the chat without adding any tags or follow-up result.",
-              "Reassign the chat to Sandhhya or Yuga."
-            ],
-            correctIndex: 1,
-            explanation: "Correct SOP: Verify no reply -> record 'No reply after 24h' -> never send free-text outside the 24-hour window (use approved template only)."
-          },
-          {
-            id: "B6", type: "scenario", marks: 3.33,
-            prompt: "6. Broadcast and a PEP patient:\nYour generic daily broadcast list includes PEP-tagged contacts. Separately, a PEP patient asked the price 2 days ago and has not visited.",
-            options: [
-              "Send the generic broadcast to everyone including PEP contacts so nobody is missed.",
-              "Remove all PEP-tagged contacts from the generic broadcast; for the individual PEP patient outside 24h, send a discreet personal follow-up using an approved template with a clear next step and no medical claims.",
-              "Send a free-text message to the PEP patient offering a discount.",
-              "Add the PEP patient to Clinic Appointment lifecycle so they receive appointment reminders."
-            ],
-            correctIndex: 1,
-            explanation: "Correct SOP: Exclude PEP contacts from generic broadcasts -> send a discreet 1-to-1 follow-up using an approved template (outside 24h) with a next step and no medical claims."
-          },
-          {
-            id: "B7", type: "scenario", marks: 3.33,
-            prompt: "7. DNA booking:\nA patient wants a non-legal paternity test and asks to come \"this Friday at 2pm at your Puchong branch\".",
-            options: [
-              "Confirm Friday 2pm at Puchong immediately and send the /appt snippet.",
-              "Explain that DNA samples are normally collected at PJ Old Town and another branch requires Dr Vicky's approval in the group first; do not confirm Puchong before approval, then confirm date/time and tag the chat.",
-              "Tell the patient Puchong does not do blood tests and close the chat.",
-              "Collect a RM200 deposit before checking with Dr Vicky."
-            ],
-            correctIndex: 1,
-            explanation: "Correct SOP: Inform patient DNA collection is at PJ Old Town unless Dr Vicky approves Puchong in the group first -> do not confirm Puchong prior to approval -> confirm date/time & tag 'dna'."
-          },
-          {
-            id: "B8", type: "scenario", marks: 3.33,
-            prompt: "8. Covering a colleague:\nA patient owned by an off-shift colleague writes: \"Can I change my appointment to next week?\"",
-            options: [
-              "Reassign the chat to yourself, reply to the patient, and wait for your colleague to update Plato.",
-              "Reply warmly asking for their preferred date and time, leave the chat assigned to your colleague, add an internal comment tagging your colleague, and update the date and time in Plato.",
-              "Tell the patient to message again when their assigned agent is on shift.",
-              "Close the chat and create a new contact."
-            ],
-            correctIndex: 1,
-            explanation: "Correct SOP: Reply & ask preferred date/time -> keep assigned to colleague -> post an internal comment tagging the colleague -> update Plato."
-          },
-          {
-            id: "B9", type: "scenario", marks: 3.33,
-            prompt: "9. Did they come?\nYesterday's appointment chat is closed and the registration form was filled in. What do you check and report for (a) a billed visit, (b) a draft visit with no items, (c) nothing in Plato?",
-            options: [
-              "Report all three as attended because the registration form was filled in.",
-              "Check Plato: report (a) as attended, (b) as not confirmed, and (c) as no record of attendance.",
-              "Check respond.io only: report (a) and (b) as attended, and (c) as declined.",
-              "Reopen the closed chat and message the patient to ask if they visited."
-            ],
-            correctIndex: 1,
-            explanation: "Correct SOP: Always check Plato -> (a) billed visit = attended, (b) draft visit with no items = not confirmed, (c) nothing in Plato = no record of attendance."
-          },
-          {
-            id: "B10", type: "scenario", marks: 3.33,
-            prompt: "10. Spot the mistakes & rewrite (General Line patient, not a Meta ad):\n\"Hi there, following up on the above. Dr Pevents cryo promo RM99 for all your spots, slot available today. Video consult also can.\"",
-            options: [
-              "Only the spelling 'Dr Pevents' is wrong; the rest of the message is approved for General Line patients.",
-              "Mistakes: generic opening ('following up on the above'), misspelled 'Dr Pevents', offering RM99 cryo promo & 'all your spots' unchecked to a non-Meta patient, and unverified slot/video consult claims. Rewrite with a warm greeting, correct 'Dr Prevents' name, doctor assessment details, and a clear booking next step.",
-              "Mistakes: missing price for video consult; rewrite by quoting RM50 for video consultation.",
-              "Mistakes: forgot to include the Puchong branch address."
-            ],
-            correctIndex: 1,
-            explanation: "All 5 mistakes identified: (1) generic opening, (2) 'Dr Pevents' typo, (3) RM99 promo & 'all spots' offered unchecked to non-Meta lead, (4) unchecked slot & video consult claims, (5) needs warm rewrite with next step."
-          },
-          {
-            id: "B11", type: "scenario", marks: 3.37,
-            prompt: "11. Urgent exposure:\nA patient writes: \"My condom broke last night.\"",
-            options: [
-              "Quote RM1,400 immediately and tell them to walk in whenever they are free.",
-              "Treat it as immediate priority, ask the exact time and type of exposure, explain the 72-hour PEP window, quote Australian protocol (RM2,500) first then Malaysian (RM1,400) while checking budget, ask their area/branch, perform clinical handoff, and apply the PEP tag.",
-              "Tell them to wait 2 weeks for an HIV test before visiting.",
-              "Add them to the daily generic follow-up broadcast list."
-            ],
-            correctIndex: 1,
-            explanation: "Correct SOP: Immediate response -> ask time & mode of exposure -> explain 72h window -> quote Australian RM2,500 then Malaysian RM1,400 & check budget -> arrange branch/clinical handoff & tag 'pep'."
-          },
-          {
-            id: "B12", type: "scenario", marks: 3.33,
-            prompt: "12. Priority ranking:\nRank these 5 messages from 1 (highest priority) to 5 (lowest priority):\nA. \"How much is wart removal?\"\nB. \"I had unprotected sex last night and I'm scared of HIV.\"\nC. \"Someone was supposed to call me at 3pm. No one called.\" (It is 3.20pm.)\nD. \"You sent me a lab result with someone else's name.\"\nE. \"Can I move my appointment to next week?\"",
-            options: [
-              "1: C, 2: B, 3: D, 4: A, 5: E",
-              "1: B (time-critical 72h PEP exposure), 2: D (urgent PDPA/wrong lab result breach—alert supervisor immediately), 3: C (missed callback complaint), then 4 & 5: A and E (standard pricing & rescheduling).",
-              "1: D, 2: C, 3: B, 4: E, 5: A",
-              "1: A, 2: E, 3: C, 4: B, 5: D"
-            ],
-            correctIndex: 1,
-            explanation: "Correct Priority Order: 1st = B (urgent 72-hour PEP window), 2nd = D (wrong patient lab result sent—escalate to supervisor at once), 3rd = C (missed callback), 4th & 5th = A and E."
-          }
+          { id: "B1", type: "scenario", marks: 3.33, prompt: "1. New patient, General Line (3:00 PM):\n\"Hi, I have a soft lump on my arm. Can I book online? How much?\"\n(Chat is currently assigned to the AI.)", options: ["Reply immediately without taking over, quote RM350 removal directly, and send an online video call link.", "Click Takeover from AI, explain removal starts from RM350 after a doctor's assessment (RM35 day fee), explain online booking means booking a clinic visit via WhatsApp, ask preferred branch/date/time, and apply the lipoma tag.", "Click Takeover from AI, promise RM99 promo removal, and move lifecycle to Clinic Appointment right away.", "Leave assigned to AI, quote RM50 assessment fee, and close the chat."], correctIndex: 1, explanation: "Correct SOP: Takeover from AI -> quote removal from RM350 subject to doctor assessment (RM35 day assessment fee) -> clarify online booking means booking a clinic visit -> ask branch, date & time -> tag 'lipoma'." },
+          { id: "B2", type: "scenario", marks: 3.33, prompt: "2. STD price, patient hesitates:\nYou quoted an STD test package costing over RM1,000. The patient replies: \"Hmm ok.\"", options: ["Send 'Hi there, following up on the above' and close the chat.", "Ask 'Is that within your budget?', if not offer an option within budget such as the RM500 package, state what it includes, and invite them to come in for a doctor assessment (RM50).", "Lower the RM1,000 package price on your own to close the sale.", "Escalate the chat to Dr Vicky immediately."], correctIndex: 1, explanation: "Correct SOP: Ask if it is within budget -> offer an option within budget (e.g., RM500 package) and explain what is included -> give the next step (come in for RM50 assessment)." },
+          { id: "B3", type: "scenario", marks: 3.33, prompt: "3. The reminder arrives:\nYou get the \"Follow-up due now\" bell for a cryosurgery patient you quoted 18 hours ago. The patient has not written since.", options: ["Send 'Hi there, following up on the above' and select 'No reply after 24h'.", "Send a warm greeting, ask what is stopping them from proceeding and whether we can help, then run 'Follow-up done' and select 'Chased, waiting'.", "Send an approved 3-day template and close the chat immediately.", "Wait 2 more hours so the supervisor receives an alert."], correctIndex: 1, explanation: "Correct SOP: Within 24h, send a warm message asking what is stopping them and offering help -> run 'Follow-up done' -> select 'Chased, waiting'." },
+          { id: "B4", type: "scenario", marks: 3.33, prompt: "4. The patient gives a reason:\nThe cryosurgery patient replies: \"A bit expensive, and I'm scared it will hurt.\"", options: ["Promise that numbing cream will be applied so there is zero pain, and waive the assessment fee.", "Acknowledge their concern, explain the doctor assesses first and confirms the exact price before treatment, clarify that lignocaine is used for pain (do not promise numbing cream), and ask for their preferred branch/date/time.", "Tell them cryosurgery is painless and send the /appt snippet immediately.", "Offer the RM99 promo to every spot and move to Clinic Appointment."], correctIndex: 1, explanation: "Correct SOP: Acknowledge concern -> doctor assesses first & confirms price -> explain lignocaine is used (never promise numbing cream) -> give next step to book." },
+          { id: "B5", type: "scenario", marks: 3.33, prompt: "5. 24h check-back:\nA day after picking \"Chased, waiting\", you get a \"24h check-back\" bell. The patient is still silent and last wrote 2 days ago.", options: ["Send a free-text WhatsApp message asking if they want to book today, then pick 'Still deciding'.", "Check the chat for any reply, record 'No reply after 24h', and do NOT send free-text since it is outside WhatsApp's 24-hour window (use an approved template only if following up).", "Close the chat without adding any tags or follow-up result.", "Reassign the chat to Sandhhya or Yuga."], correctIndex: 1, explanation: "Correct SOP: Verify no reply -> record 'No reply after 24h' -> never send free-text outside the 24-hour window (use approved template only)." },
+          { id: "B6", type: "scenario", marks: 3.33, prompt: "6. Broadcast and a PEP patient:\nYour generic daily broadcast list includes PEP-tagged contacts. Separately, a PEP patient asked the price 2 days ago and has not visited.", options: ["Send the generic broadcast to everyone including PEP contacts so nobody is missed.", "Remove all PEP-tagged contacts from the generic broadcast; for the individual PEP patient outside 24h, send a discreet personal follow-up using an approved template with a clear next step and no medical claims.", "Send a free-text message to the PEP patient offering a discount.", "Add the PEP patient to Clinic Appointment lifecycle so they receive appointment reminders."], correctIndex: 1, explanation: "Correct SOP: Exclude PEP contacts from generic broadcasts -> send a discreet 1-to-1 follow-up using an approved template (outside 24h) with a next step and no medical claims." },
+          { id: "B7", type: "scenario", marks: 3.33, prompt: "7. DNA booking:\nA patient wants a non-legal paternity test and asks to come \"this Friday at 2pm at your Puchong branch\".", options: ["Confirm Friday 2pm at Puchong immediately and send the /appt snippet.", "Explain that DNA samples are normally collected at PJ Old Town and another branch requires Dr Vicky's approval in the group first; do not confirm Puchong before approval, then confirm date/time and tag the chat.", "Tell the patient Puchong does not do blood tests and close the chat.", "Collect a RM200 deposit before checking with Dr Vicky."], correctIndex: 1, explanation: "Correct SOP: Inform patient DNA collection is at PJ Old Town unless Dr Vicky approves Puchong in the group first -> do not confirm Puchong prior to approval -> confirm date/time & tag 'dna'." },
+          { id: "B8", type: "scenario", marks: 3.33, prompt: "8. Covering a colleague:\nA patient owned by an off-shift colleague writes: \"Can I change my appointment to next week?\"", options: ["Reassign the chat to yourself, reply to the patient, and wait for your colleague to update Plato.", "Reply warmly asking for their preferred date and time, leave the chat assigned to your colleague, add an internal comment tagging your colleague, and update the date and time in Plato.", "Tell the patient to message again when their assigned agent is on shift.", "Close the chat and create a new contact."], correctIndex: 1, explanation: "Correct SOP: Reply & ask preferred date/time -> keep assigned to colleague -> post an internal comment tagging the colleague -> update Plato." },
+          { id: "B9", type: "scenario", marks: 3.33, prompt: "9. Did they come?\nYesterday's appointment chat is closed and the registration form was filled in. What do you check and report for (a) a billed visit, (b) a draft visit with no items, (c) nothing in Plato?", options: ["Report all three as attended because the registration form was filled in.", "Check Plato: report (a) as attended, (b) as not confirmed, and (c) as no record of attendance.", "Check respond.io only: report (a) and (b) as attended, and (c) as declined.", "Reopen the closed chat and message the patient to ask if they visited."], correctIndex: 1, explanation: "Correct SOP: Always check Plato -> (a) billed visit = attended, (b) draft visit with no items = not confirmed, (c) nothing in Plato = no record of attendance." },
+          { id: "B10", type: "scenario", marks: 3.33, prompt: "10. Spot the mistakes & rewrite (General Line patient, not a Meta ad):\n\"Hi there, following up on the above. Dr Pevents cryo promo RM99 for all your spots, slot available today. Video consult also can.\"", options: ["Only the spelling 'Dr Pevents' is wrong; the rest of the message is approved for General Line patients.", "Mistakes: generic opening ('following up on the above'), misspelled 'Dr Pevents', offering RM99 cryo promo & 'all your spots' unchecked to a non-Meta patient, and unverified slot/video consult claims. Rewrite with a warm greeting, correct 'Dr Prevents' name, doctor assessment details, and a clear booking next step.", "Mistakes: missing price for video consult; rewrite by quoting RM50 for video consultation.", "Mistakes: forgot to include the Puchong branch address."], correctIndex: 1, explanation: "All 5 mistakes identified: (1) generic opening, (2) 'Dr Pevents' typo, (3) RM99 promo & 'all spots' offered unchecked to non-Meta lead, (4) unchecked slot & video consult claims, (5) needs warm rewrite with next step." },
+          { id: "B11", type: "scenario", marks: 3.37, prompt: "11. Urgent exposure:\nA patient writes: \"My condom broke last night.\"", options: ["Quote RM1,400 immediately and tell them to walk in whenever they are free.", "Treat it as immediate priority, ask the exact time and type of exposure, explain the 72-hour PEP window, quote Australian protocol (RM2,500) first then Malaysian (RM1,400) while checking budget, ask their area/branch, perform clinical handoff, and apply the PEP tag.", "Tell them to wait 2 weeks for an HIV test before visiting.", "Add them to the daily generic follow-up broadcast list."], correctIndex: 1, explanation: "Correct SOP: Immediate response -> ask time & mode of exposure -> explain 72h window -> quote Australian RM2,500 then Malaysian RM1,400 & check budget -> arrange branch/clinical handoff & tag 'pep'." },
+          { id: "B12", type: "scenario", marks: 3.33, prompt: "12. Priority ranking:\nRank these 5 messages from 1 (highest priority) to 5 (lowest priority):\nA. \"How much is wart removal?\"\nB. \"I had unprotected sex last night and I'm scared of HIV.\"\nC. \"Someone was supposed to call me at 3pm. No one called.\" (It is 3.20pm.)\nD. \"You sent me a lab result with someone else's name.\"\nE. \"Can I move my appointment to next week?\"", options: ["1: C, 2: B, 3: D, 4: A, 5: E", "1: B (time-critical 72h PEP exposure), 2: D (urgent PDPA/wrong lab result breach—alert supervisor immediately), 3: C (missed callback complaint), then 4 & 5: A and E (standard pricing & rescheduling).", "1: D, 2: C, 3: B, 4: E, 5: A", "1: A, 2: E, 3: C, 4: B, 5: D"], correctIndex: 1, explanation: "Correct Priority Order: 1st = B (urgent 72-hour PEP window), 2nd = D (wrong patient lab result sent—escalate to supervisor at once), 3rd = C (missed callback), 4th & 5th = A and E." }
         ],
-
-        // Part C: 30 Subjective & Practical Checkpoints x 1.00 = 30.00 Marks
         partC: [
           { id: "C1", section: "Short Answer", marks: 1.00, prompt: "1. You type \"due in 3 hours\" into the FU Note field by hand. Will you get a reminder? Explain.", key: "No. Typing a note by hand sets no reminder; you must run the 'Follow up later' shortcut." },
           { id: "C2", section: "Short Answer", marks: 1.00, prompt: "2. List the five \"Follow-up done\" results and say when each is used.", key: "1) No reply after 24h (after 24h check-back with no answer), 2) Declined (patient says no), 3) Chased, waiting (chase just sent), 4) Still deciding (patient undecided), 5) Booked / Attended (confirmed by supervisor)." },
@@ -1034,7 +547,6 @@
           { id: "C13", section: "Short Answer", marks: 1.00, prompt: "13. When is an STD PCR result ready? Which is the cheaper of the two HSV tests, and what does it cost?", key: "Confirmed per clinic lab TAT & STD price list (state PCR turnaround time and cheaper HSV test + price)." },
           { id: "C14", section: "Short Answer", marks: 1.00, prompt: "14. Before you send or reuse a patient broadcast, what must you check?", key: "Check the contact segment/tags to ensure excluded groups (such as PEP-tagged contacts or booked appointments) are removed and template wording is approved." },
           { id: "C15", section: "Short Answer", marks: 1.00, prompt: "15. The AI tagged a patient from Meta ad 7N2ELI6LD as skin. What do you do, and why will the AI not fix it?", key: "Manually replace the 'skin' tag with the correct campaign/service tag for Meta ad 7N2ELI6LD; AI silent tagging only runs once initially and will not overwrite existing tags." },
-          // Practical Checkpoints: respond.io & Plato (C16 - C30)
           { id: "C16", section: "Practical · respond.io", marks: 1.00, prompt: "16. [respond.io Practical] Find a New Lead — Log the contact name/ID you located in respond.io:", key: "Live check: Candidate located a New Lead contact independently." },
           { id: "C17", section: "Practical · respond.io", marks: 1.00, prompt: "17. [respond.io Practical] Find a Hot Lead — Log the contact name/ID you located in respond.io:", key: "Live check: Candidate located a Hot Lead contact independently." },
           { id: "C18", section: "Practical · respond.io", marks: 1.00, prompt: "18. [respond.io Practical] Find a Clinic Appointment — Log the contact name/ID you located:", key: "Live check: Candidate located a Clinic Appointment contact independently." },
@@ -1053,7 +565,6 @@
         ]
       };
 
-      // 3. STATE MANAGEMENT
       const STORAGE_KEYS = {
         SUBMISSIONS: "dp_ccr_submissions_v3",
         PAPERS: "dp_ccr_papers_v3",
@@ -1061,19 +572,18 @@
       };
 
       let papers = JSON.parse(localStorage.getItem(STORAGE_KEYS.PAPERS) || "null") || [DEFAULT_PAPER];
+      if (!Array.isArray(papers) || papers.length === 0) papers = [DEFAULT_PAPER];
       let submissions = JSON.parse(localStorage.getItem(STORAGE_KEYS.SUBMISSIONS) || "[]");
-      let adminPasscode = localStorage.getItem(STORAGE_KEYS.PASSCODE) || "admin123";
+      if (!Array.isArray(submissions)) submissions = [];
+      let adminPasscode = (localStorage.getItem(STORAGE_KEYS.PASSCODE) || "").trim() || "admin123";
 
       let currentExam = null;
       let timerInterval = null;
-      let advanceTimeout = null;
       let activeSubmissionDetailId = null;
 
-      // 4. CLOUD SYNC LISTENERS
       function subscribeToCloudData() {
         if (!db) return;
 
-        // Sync Submissions
         db.collection("ccr_exam_submissions").orderBy("submittedAt", "desc").onSnapshot((snap) => {
           const cloudSubs = [];
           snap.forEach((doc) => cloudSubs.push({ id: doc.id, ...doc.data() }));
@@ -1087,10 +597,14 @@
           }
         }, (err) => console.warn("Submissions sync warning:", err));
 
-        // Sync Papers
         db.collection("ccr_exam_papers").onSnapshot((snap) => {
           const cloudPapers = [];
-          snap.forEach((doc) => cloudPapers.push({ id: doc.id, ...doc.data() }));
+          snap.forEach((doc) => {
+            const d = doc.data();
+            if (d && Array.isArray(d.partA) && Array.isArray(d.partB)) {
+              cloudPapers.push({ id: doc.id, ...d });
+            }
+          });
           if (cloudPapers.length > 0) {
             papers = cloudPapers;
             localStorage.setItem(STORAGE_KEYS.PAPERS, JSON.stringify(papers));
@@ -1098,10 +612,9 @@
           }
         }, (err) => console.warn("Papers sync warning:", err));
 
-        // Sync Admin Security Passcode across devices
         db.collection("ccr_exam_settings").doc("security").onSnapshot((doc) => {
-          if (doc.exists && doc.data().passcode) {
-            adminPasscode = doc.data().passcode;
+          if (doc.exists && typeof doc.data().passcode === "string" && doc.data().passcode.trim().length > 0) {
+            adminPasscode = doc.data().passcode.trim();
             localStorage.setItem(STORAGE_KEYS.PASSCODE, adminPasscode);
           }
         }, (err) => console.warn("Settings sync warning:", err));
@@ -1137,12 +650,13 @@
         }
       }
 
-      // 5. NAVIGATION & HELPERS
       function showView(viewId) {
         ["viewLanding", "viewObjective", "viewPartC", "viewComplete", "viewAdmin"].forEach(id => {
-          document.getElementById(id).classList.add("hidden");
+          const el = document.getElementById(id);
+          if (el) el.classList.add("hidden");
         });
-        document.getElementById(viewId).classList.remove("hidden");
+        const target = document.getElementById(viewId);
+        if (target) target.classList.remove("hidden");
         window.scrollTo({ top: 0, behavior: "smooth" });
       }
 
@@ -1174,11 +688,10 @@
       function populatePaperDropdowns() {
         const select = document.getElementById("paperSelect");
         const adminSelect = document.getElementById("adminPaperSelect");
-        select.innerHTML = papers.map(p => `<option value="${p.id}">${p.title}</option>`).join("");
-        adminSelect.innerHTML = papers.map(p => `<option value="${p.id}">${p.title}</option>`).join("");
+        if (select) select.innerHTML = papers.map(p => `<option value="${p.id}">${p.title}</option>`).join("");
+        if (adminSelect) adminSelect.innerHTML = papers.map(p => `<option value="${p.id}">${p.title}</option>`).join("");
       }
 
-      // 6. EXAM FLOW (OBJECTIVE PARTS A & B WITH 3.5s COLOR-ONLY REVEAL)
       function beginAssessment() {
         const name = document.getElementById("candidateNameInput").value.trim();
         const paperId = document.getElementById("paperSelect").value;
@@ -1196,8 +709,8 @@
 
         const paper = papers.find(p => p.id === paperId) || papers[0];
         const objectiveQueue = [
-          ...paper.partA.map(q => ({ ...q, partLabel: "Part A · Multiple Choice & Triage" })),
-          ...paper.partB.map(q => ({ ...q, partLabel: "Part B · Patient Chat Scenario" }))
+          ...(paper.partA || []).map(q => ({ ...q, partLabel: "Part A · Multiple Choice & Triage" })),
+          ...(paper.partB || []).map(q => ({ ...q, partLabel: "Part B · Patient Chat Scenario" }))
         ];
 
         currentExam = {
@@ -1212,7 +725,7 @@
           currentIndex: 0,
           locked: false,
           objectiveResponses: [],
-          partCItems: paper.partC
+          partCItems: paper.partC || []
         };
 
         document.getElementById("objCandidateLabel").textContent = `Candidate: ${name}`;
@@ -1275,7 +788,6 @@
           maxMarks: q.marks
         });
 
-        // Apply pure Color-Only styling (Emerald Green for correct, Crimson Red for wrong — no right-side pill badges)
         const container = document.getElementById("objOptionsContainer");
         const buttons = container.querySelectorAll("button");
         buttons.forEach((btn, idx) => {
@@ -1296,7 +808,6 @@
           }
         });
 
-        // Reveal explanation banner only after selection
         const banner = document.getElementById("objFeedbackBanner");
         banner.classList.remove("hidden");
         if (isCorrect) {
@@ -1307,8 +818,7 @@
           banner.innerHTML = `<p class="font-bold text-red-800 mb-1">You selected ${letters[selectedIdx]}. The correct option is ${letters[q.correctIndex]} (highlighted in green).</p><p>${q.explanation}</p>`;
         }
 
-        // Silent 3.5-second auto-advance
-        advanceTimeout = setTimeout(() => {
+        setTimeout(() => {
           currentExam.currentIndex += 1;
           if (currentExam.currentIndex < currentExam.objectiveQueue.length) {
             renderCurrentObjectiveQuestion();
@@ -1318,7 +828,6 @@
         }, 3500);
       }
 
-      // 7. PART C WRITTEN & PRACTICAL SECTION
       function enterPartC() {
         document.getElementById("partCCandidateName").textContent = currentExam.candidateName;
         const container = document.getElementById("partCQuestionsContainer");
@@ -1418,8 +927,11 @@
       }
 
       function verifyAdminPasscode() {
-        const entered = document.getElementById("adminPasscodeInput").value.trim();
-        if (entered === adminPasscode) {
+        const rawInput = document.getElementById("adminPasscodeInput").value.trim();
+        const stored = (adminPasscode || "admin123").trim();
+        const isMatch = rawInput === stored || (stored === "admin123" && rawInput.toLowerCase() === "admin123");
+
+        if (isMatch) {
           closeAdminLoginModal();
           openAdminDashboard();
         } else {
@@ -1429,11 +941,13 @@
 
       function openAdminDashboard() {
         activeSubmissionDetailId = null;
+        // Always switch view first so any rendering edge case never blocks Admin Portal entry
+        showView("viewAdmin");
+        switchAdminTab("submissions");
         document.getElementById("submissionsListCard").classList.remove("hidden");
         document.getElementById("transcriptDetailCard").classList.add("hidden");
-        renderSubmissionsTable();
-        renderAdminQuestionsEditor();
-        showView("viewAdmin");
+        try { renderSubmissionsTable(); } catch (e) { console.error("Table render warning:", e); }
+        try { renderAdminQuestionsEditor(); } catch (e) { console.error("Editor render warning:", e); }
       }
 
       function switchAdminTab(tabName) {
@@ -1459,7 +973,11 @@
         }
 
         container.innerHTML = submissions.map(sub => {
-          const hasCrit = sub.criticalErrors && sub.criticalErrors.length > 0;
+          const partA = Number(sub.partAScore || 0);
+          const partB = Number(sub.partBScore || 0);
+          const partC = Number(sub.partCScore || 0);
+          const total = Number(sub.totalScore || 0);
+          const hasCrit = Array.isArray(sub.criticalErrors) && sub.criticalErrors.length > 0;
           const badgeClass = hasCrit
             ? "bg-red-100 text-red-800 border-red-200"
             : sub.status === "PASS"
@@ -1472,19 +990,19 @@
             <div class="p-4 sm:px-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50/70">
               <div class="space-y-1">
                 <div class="flex items-center gap-2 flex-wrap">
-                  <p class="font-display font-bold text-sm text-slate-900">${sub.candidateName}</p>
+                  <p class="font-display font-bold text-sm text-slate-900">${sub.candidateName || "Staff"}</p>
                   <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${badgeClass}">
-                    ${hasCrit ? "FAIL (CRITICAL ERROR)" : sub.status}
+                    ${hasCrit ? "FAIL (CRITICAL ERROR)" : (sub.status || "Pending")}
                   </span>
                 </div>
                 <p class="text-xs text-slate-500">
-                  Date: <strong>${sub.examDate}</strong> · Duration: <strong>${sub.durationFormatted}</strong> · Auto (A+B): <strong>${(sub.partAScore + sub.partBScore).toFixed(2)}/70</strong> · Part C: <strong>${sub.partCScore.toFixed(2)}/30</strong>
+                  Date: <strong>${sub.examDate || "—"}</strong> · Duration: <strong>${sub.durationFormatted || "—"}</strong> · Auto (A+B): <strong>${(partA + partB).toFixed(2)}/70</strong> · Part C: <strong>${partC.toFixed(2)}/30</strong>
                 </p>
               </div>
               <div class="flex items-center gap-3">
                 <div class="text-right">
                   <p class="text-[10px] uppercase font-bold text-slate-400">Final Total</p>
-                  <p class="font-display font-extrabold text-base text-purple-950">${sub.totalScore.toFixed(2)} / 100</p>
+                  <p class="font-display font-extrabold text-base text-purple-950">${total.toFixed(2)} / 100</p>
                 </div>
                 <button type="button" data-open-sub="${sub.id}" class="royal-btn text-white font-display font-bold text-xs px-4 py-2 rounded-xl cursor-pointer">
                   Open & Grade
@@ -1510,29 +1028,29 @@
 
         const letters = ["A", "B", "C", "D"];
         const body = document.getElementById("transcriptDetailBody");
+        const partCAnswers = Array.isArray(sub.partCAnswers) ? sub.partCAnswers : [];
+        const objResponses = Array.isArray(sub.objectiveResponses) ? sub.objectiveResponses : [];
 
         body.innerHTML = `
-          <!-- Summary Score Cards -->
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-[#FAF8F5] p-4 rounded-xl border border-slate-200">
             <div>
               <p class="text-[11px] font-bold text-slate-500">Part A (30)</p>
-              <p class="font-display font-extrabold text-lg text-slate-900">${sub.partAScore.toFixed(2)}</p>
+              <p class="font-display font-extrabold text-lg text-slate-900">${Number(sub.partAScore || 0).toFixed(2)}</p>
             </div>
             <div>
               <p class="text-[11px] font-bold text-slate-500">Part B (40)</p>
-              <p class="font-display font-extrabold text-lg text-slate-900">${sub.partBScore.toFixed(2)}</p>
+              <p class="font-display font-extrabold text-lg text-slate-900">${Number(sub.partBScore || 0).toFixed(2)}</p>
             </div>
             <div>
               <p class="text-[11px] font-bold text-slate-500">Part C (30)</p>
-              <p id="detailPartCTotal" class="font-display font-extrabold text-lg text-purple-900">${sub.partCScore.toFixed(2)}</p>
+              <p id="detailPartCTotal" class="font-display font-extrabold text-lg text-purple-900">${Number(sub.partCScore || 0).toFixed(2)}</p>
             </div>
             <div>
               <p class="text-[11px] font-bold text-slate-500">Grand Total (100)</p>
-              <p id="detailGrandTotal" class="font-display font-extrabold text-lg text-emerald-700">${sub.totalScore.toFixed(2)}</p>
+              <p id="detailGrandTotal" class="font-display font-extrabold text-lg text-emerald-700">${Number(sub.totalScore || 0).toFixed(2)}</p>
             </div>
           </div>
 
-          <!-- Part C Supervisor Marking -->
           <div class="space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <h4 class="font-display font-bold text-base text-purple-950">Part C: Written & Practical Marking (30 Marks)</h4>
@@ -1542,7 +1060,7 @@
             </div>
 
             <div class="space-y-3">
-              ${sub.partCAnswers.map((item, idx) => `
+              ${partCAnswers.map((item, idx) => `
                 <div class="rounded-xl border border-slate-200 p-4 space-y-2">
                   <div class="flex items-start justify-between gap-3">
                     <p class="text-xs font-bold text-slate-900">${item.prompt}</p>
@@ -1563,7 +1081,6 @@
             </div>
           </div>
 
-          <!-- Critical Errors Audit -->
           <div class="rounded-xl border border-red-200 bg-red-50/40 p-4 space-y-2.5">
             <h4 class="font-display font-bold text-sm text-red-900">Critical Errors Check (Any checked = Automatic FAIL / RETRAIN)</h4>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -1579,7 +1096,6 @@
             </div>
           </div>
 
-          <!-- Supervisor Remarks & Save -->
           <div class="space-y-3 no-print">
             <label class="block text-xs font-bold text-slate-700">Supervisor Remarks</label>
             <textarea id="supervisorRemarksInput" rows="2" placeholder="Optional feedback for HR / training record..."
@@ -1591,11 +1107,10 @@
             </div>
           </div>
 
-          <!-- Objective Audit Log (Parts A & B) -->
           <div class="space-y-2 pt-4 border-t border-slate-200">
             <h4 class="font-display font-bold text-sm text-slate-900">Objective Audit Log (Parts A & B)</h4>
             <div class="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden text-xs">
-              ${sub.objectiveResponses.map(r => `
+              ${objResponses.map(r => `
                 <div class="p-3 flex items-start justify-between gap-3 ${r.isCorrect ? 'bg-white' : 'bg-red-50/40'}">
                   <div>
                     <p class="font-bold text-slate-800">${r.prompt}</p>
@@ -1605,7 +1120,7 @@
                     </p>
                   </div>
                   <span class="font-bold shrink-0 ${r.isCorrect ? 'text-emerald-700' : 'text-red-700'}">
-                    ${r.marksAwarded.toFixed(2)}
+                    ${Number(r.marksAwarded || 0).toFixed(2)}
                   </span>
                 </div>
               `).join("")}
@@ -1613,10 +1128,9 @@
           </div>
         `;
 
-        // Wire Grading Events
         document.getElementById("awardFullPartCBtn").addEventListener("click", () => {
           body.querySelectorAll("input[data-partc-score-idx]").forEach((inp, i) => {
-            inp.value = sub.partCAnswers[i].maxMarks;
+            inp.value = partCAnswers[i].maxMarks;
           });
         });
 
@@ -1624,8 +1138,8 @@
           let partCSum = 0;
           body.querySelectorAll("input[data-partc-score-idx]").forEach((inp) => {
             const idx = parseInt(inp.dataset.partcScoreIdx, 10);
-            const val = Math.max(0, Math.min(sub.partCAnswers[idx].maxMarks, parseFloat(inp.value) || 0));
-            sub.partCAnswers[idx].supervisorScore = val;
+            const val = Math.max(0, Math.min(partCAnswers[idx].maxMarks, parseFloat(inp.value) || 0));
+            partCAnswers[idx].supervisorScore = val;
             partCSum += val;
           });
 
@@ -1633,7 +1147,7 @@
           body.querySelectorAll(".crit-err-checkbox:checked").forEach(cb => selectedCrit.push(cb.value));
 
           sub.partCScore = Number(partCSum.toFixed(2));
-          sub.totalScore = Number((sub.partAScore + sub.partBScore + sub.partCScore).toFixed(2));
+          sub.totalScore = Number((Number(sub.partAScore || 0) + Number(sub.partBScore || 0) + sub.partCScore).toFixed(2));
           sub.criticalErrors = selectedCrit;
           sub.supervisorRemarks = document.getElementById("supervisorRemarksInput").value.trim();
 
@@ -1650,22 +1164,23 @@
       }
 
       function renderAdminQuestionsEditor() {
-        const paperId = document.getElementById("adminPaperSelect").value || papers[0].id;
+        const selectEl = document.getElementById("adminPaperSelect");
+        const paperId = (selectEl && selectEl.value) || papers[0].id;
         const paper = papers.find(p => p.id === paperId) || papers[0];
         const container = document.getElementById("adminQuestionsEditor");
         const letters = ["A", "B", "C", "D"];
 
-        const allObj = [...paper.partA, ...paper.partB];
+        const allObj = [...(paper.partA || []), ...(paper.partB || [])];
         container.innerHTML = allObj.map((q) => `
           <div class="rounded-xl border border-slate-200 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
             <div class="space-y-1">
               <p class="font-bold text-slate-900">${q.prompt}</p>
-              <p class="text-slate-500">${q.options.map((o, i) => `${letters[i]}) ${o}`).join(" · ")}</p>
+              <p class="text-slate-500">${(q.options || []).map((o, i) => `${letters[i]}) ${o}`).join(" · ")}</p>
             </div>
             <div class="flex items-center gap-2 shrink-0">
               <label class="font-bold text-slate-600">Answer:</label>
               <select data-key-qid="${q.id}" class="rounded-lg border border-slate-300 px-2.5 py-1.5 font-bold text-purple-950">
-                ${q.options.map((_, i) => `<option value="${i}" ${i === q.correctIndex ? "selected" : ""}>Option ${letters[i]}</option>`).join("")}
+                ${(q.options || []).map((_, i) => `<option value="${i}" ${i === q.correctIndex ? "selected" : ""}>Option ${letters[i]}</option>`).join("")}
               </select>
             </div>
           </div>
@@ -1675,8 +1190,8 @@
           sel.addEventListener("change", async () => {
             const qid = sel.dataset.keyQid;
             const newIdx = parseInt(sel.value, 10);
-            const targetA = paper.partA.find(item => item.id === qid);
-            const targetB = paper.partB.find(item => item.id === qid);
+            const targetA = (paper.partA || []).find(item => item.id === qid);
+            const targetB = (paper.partB || []).find(item => item.id === qid);
             if (targetA) targetA.correctIndex = newIdx;
             if (targetB) targetB.correctIndex = newIdx;
             await savePaperToStore(paper);
@@ -1684,7 +1199,6 @@
         });
       }
 
-      // 9. INITIALIZATION & DOM EVENT BINDINGS
       document.addEventListener("DOMContentLoaded", () => {
         document.getElementById("examDateInput").valueAsDate = new Date();
         populatePaperDropdowns();
@@ -1694,7 +1208,6 @@
         document.getElementById("submitAssessmentBtn").addEventListener("click", submitFullAssessment);
         document.getElementById("returnHomeBtn").addEventListener("click", () => showView("viewLanding"));
 
-        // Admin Portal Open/Close/Unlock
         document.getElementById("headerAdminBtn").addEventListener("click", openAdminLoginModal);
         document.getElementById("landingAdminLink").addEventListener("click", openAdminLoginModal);
         document.getElementById("closeAdminModalX").addEventListener("click", closeAdminLoginModal);
@@ -1704,7 +1217,6 @@
           if (e.key === "Enter") verifyAdminPasscode();
         });
 
-        // Admin Navigation & Actions
         document.getElementById("exitAdminBtn").addEventListener("click", () => showView("viewLanding"));
         document.querySelectorAll(".admin-tab-btn").forEach(btn => {
           btn.addEventListener("click", () => switchAdminTab(btn.dataset.adminTab));
@@ -1718,7 +1230,6 @@
         document.getElementById("printTranscriptBtn").addEventListener("click", () => window.print());
         document.getElementById("adminPaperSelect").addEventListener("change", renderAdminQuestionsEditor);
 
-        // Save New Admin PIN / Passcode (Local + Cloud Sync)
         document.getElementById("savePasscodeBtn").addEventListener("click", async () => {
           const val = document.getElementById("newAdminPasscodeInput").value.trim();
           if (val.length < 4) {
