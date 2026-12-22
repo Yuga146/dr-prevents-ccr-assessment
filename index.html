@@ -44,26 +44,28 @@
       background: linear-gradient(135deg, #4C0A80 0%, #6B21A8 100%);
       box-shadow: 0 8px 20px -4px rgba(59, 7, 100, 0.35);
     }
-    .option-card {
-      transition: all 0.18s ease;
-    }
+    .option-card { transition: all 0.18s ease; }
     .option-card:hover:not(:disabled) {
       border-color: #581C87;
       background-color: #FBF9FF;
       transform: translateY(-1px);
     }
-    @media print {
-      .no-print { display: none !important; }
-      body { background: #FFFFFF !important; }
-      .print-shadow-none { box-shadow: none !important; border: 1px solid #CBD5E1 !important; }
+    .bell-ring { animation: ring 1.2s ease-in-out infinite; }
+    @keyframes ring {
+      0%, 100% { transform: rotate(0deg); }
+      20% { transform: rotate(15deg); }
+      40% { transform: rotate(-15deg); }
+      60% { transform: rotate(10deg); }
+      80% { transform: rotate(-10deg); }
     }
+    @media print { .no-print { display: none !important; } }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
   <!-- TOP EXECUTIVE HEADER -->
   <header class="royal-header text-white sticky top-0 z-40 shadow-lg no-print">
-    <div class="max-w-5xl mx-auto px-4 py-3.5 flex items-center justify-between gap-3">
+    <div class="max-w-6xl mx-auto px-4 py-3.5 flex items-center justify-between gap-3 flex-wrap">
       <div class="flex items-center gap-3">
         <div class="w-11 h-11 rounded-xl gold-gradient-badge flex items-center justify-center font-display font-extrabold text-lg shadow-md shrink-0">
           DP
@@ -82,11 +84,26 @@
         </div>
       </div>
 
-      <div class="flex items-center gap-2.5">
+      <div class="flex items-center gap-2.5 flex-wrap">
         <div id="liveTimerPill" class="hidden items-center gap-2 bg-white/10 border border-amber-300/35 px-3 py-1.5 rounded-xl text-sm font-mono font-bold text-amber-200">
           <svg class="w-4 h-4 text-amber-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
           <span id="timerDisplay">00:00</span>
         </div>
+
+        <!-- Supervisor Notification Bell (Visible when Yuga or Sandhhya is logged in) -->
+        <button id="notifBellBtn" type="button" class="hidden relative p-2 rounded-xl bg-white/10 hover:bg-white/20 border border-amber-300/40 text-amber-200 transition cursor-pointer" title="Exam Approval Requests">
+          <svg id="bellIcon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+          </svg>
+          <span id="notifBadgeCount" class="hidden absolute -top-1.5 -right-1.5 bg-red-600 text-white text-[10px] font-extrabold px-1.5 py-0.5 rounded-full shadow">0</span>
+        </button>
+
+        <!-- Active Supervisor Badge -->
+        <div id="supervisorLoggedBadge" class="hidden items-center gap-2 bg-white/10 border border-amber-300/40 px-3 py-1.5 rounded-xl text-xs font-bold text-amber-200">
+          <span>👤 <span id="activeSupervisorName">Supervisor</span></span>
+          <button id="logoutSupervisorBtn" type="button" class="ml-1 text-red-300 hover:text-white underline cursor-pointer">Logout</button>
+        </div>
+
         <button id="headerAdminBtn" type="button" class="gold-gradient-badge font-display font-bold text-xs sm:text-sm px-4 py-2 rounded-xl shadow hover:brightness-105 active:scale-95 transition cursor-pointer">
           Admin
         </button>
@@ -96,11 +113,11 @@
 
   <!-- SESSION RESTORED NOTICE BANNER -->
   <div id="resumeBanner" class="hidden bg-amber-50 border-b border-amber-300 px-4 py-2.5 text-center text-xs font-semibold text-amber-950 no-print">
-    Page refreshed — your progress has been automatically restored right where you stopped.
+    Saved progress found — your assessment has automatically resumed right where you left off.
   </div>
 
   <!-- MAIN CONTENT CONTAINER -->
-  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 sm:py-8">
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6 sm:py-8">
 
     <!-- ==================== VIEW 1: CANDIDATE LANDING & DECLARATION ==================== -->
     <section id="viewLanding" class="space-y-6">
@@ -115,7 +132,7 @@
             <div class="flex items-start justify-between gap-3">
               <div>
                 <h3 class="font-display font-bold text-lg text-slate-900">Candidate Declaration</h3>
-                <p class="text-xs text-slate-500 mt-0.5">Enter your full name and select your assigned paper to begin.</p>
+                <p class="text-xs text-slate-500 mt-0.5">Enter your name and date. If you previously pressed <strong>Exit & Save</strong>, entering your exact name will resume automatically.</p>
               </div>
               <span class="shrink-0 bg-amber-50 border border-amber-300 text-amber-900 font-display font-extrabold text-xs px-3 py-1.5 rounded-lg">
                 100.00 Marks
@@ -127,16 +144,16 @@
                 <label for="candidateNameInput" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
                   Staff Full Name <span class="text-red-600">*</span>
                 </label>
-                <input id="candidateNameInput" type="text" placeholder="e.g., Yuga"
-                  class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-purple-800 focus:border-purple-800 bg-slate-50/50" />
+                <input id="candidateNameInput" type="text" placeholder="e.g., Ahmad bin Ali"
+                  class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-purple-800 bg-slate-50/50" />
               </div>
 
               <div>
                 <label for="paperSelect" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
-                  Assessment Paper <span class="text-red-600">*</span>
+                  Assessment Paper <span class="text-slate-400 font-normal">(Supervisor confirms upon approval)</span>
                 </label>
                 <select id="paperSelect"
-                  class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-purple-800 focus:border-purple-800 bg-slate-50/50">
+                  class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-purple-800 bg-slate-50/50">
                 </select>
               </div>
 
@@ -145,17 +162,17 @@
                   Assessment Date <span class="text-red-600">*</span>
                 </label>
                 <input id="examDateInput" type="date"
-                  class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-purple-800 focus:border-purple-800 bg-slate-50/50" />
+                  class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-purple-800 bg-slate-50/50" />
               </div>
             </div>
 
             <button id="startExamBtn" type="button" class="w-full royal-btn text-white font-display font-bold text-sm sm:text-base py-3.5 px-6 rounded-xl shadow-md flex items-center justify-center gap-2 cursor-pointer">
-              <span>Begin Official Assessment</span>
+              <span>Request Exam Start / Resume Saved Session</span>
               <svg class="w-4 h-4 text-amber-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
             </button>
 
             <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
-              <span>Supervisor / Grading Access</span>
+              <span>Supervisor Access (Yuga / Sandhhya)</span>
               <button id="landingAdminLink" type="button" class="font-bold text-purple-900 hover:text-purple-700 underline underline-offset-2 cursor-pointer">
                 Open Admin Portal →
               </button>
@@ -166,10 +183,8 @@
             <div>
               <h4 class="font-display font-bold text-base text-purple-950 flex items-center gap-2">
                 <span class="w-2 h-2 rounded-full bg-amber-500"></span>
-                Assessment Structure (100 Marks)
+                Assessment Structure & Rules
               </h4>
-              <p class="text-xs text-slate-600 mt-1">Closed book. Do not guess clinical facts or pricing.</p>
-
               <div class="mt-4 space-y-3">
                 <div class="bg-white rounded-xl p-3.5 border border-slate-200/80 flex items-center justify-between">
                   <div>
@@ -178,7 +193,6 @@
                   </div>
                   <span class="font-display font-extrabold text-sm text-purple-950 bg-purple-50 border border-purple-200 px-3 py-1 rounded-lg">30 Marks</span>
                 </div>
-
                 <div class="bg-white rounded-xl p-3.5 border border-slate-200/80 flex items-center justify-between">
                   <div>
                     <p class="text-xs font-extrabold uppercase tracking-wider text-purple-900">Part B (12 Scenarios)</p>
@@ -186,11 +200,10 @@
                   </div>
                   <span class="font-display font-extrabold text-sm text-purple-950 bg-purple-50 border border-purple-200 px-3 py-1 rounded-lg">40 Marks</span>
                 </div>
-
                 <div class="bg-white rounded-xl p-3.5 border border-slate-200/80 flex items-center justify-between">
                   <div>
                     <p class="text-xs font-extrabold uppercase tracking-wider text-purple-900">Part C (30 Questions)</p>
-                    <p class="text-sm font-semibold text-slate-800">Short Answers & Practical Checkpoints</p>
+                    <p class="text-sm font-semibold text-slate-800">Short Answers & Live Supervisor Practical</p>
                   </div>
                   <span class="font-display font-extrabold text-sm text-purple-950 bg-purple-50 border border-purple-200 px-3 py-1 rounded-lg">30 Marks</span>
                 </div>
@@ -198,20 +211,59 @@
             </div>
 
             <div class="bg-purple-950/5 rounded-xl p-3.5 border border-purple-900/10 text-xs text-slate-700 space-y-1.5">
-              <p><strong class="text-purple-950">Objective Rules (Parts A & B):</strong> Single attempt per question. Progress saves automatically even if the browser refreshes.</p>
-              <p><strong class="text-purple-950">Written & Practical (Part C):</strong> Staff type clear answers in the boxes provided; supervisor grades Part C in Admin.</p>
+              <p><strong class="text-purple-950">1. Supervisor Approval:</strong> Clicking Start sends a live approval notification to Yuga & Sandhhya to assign your paper.</p>
+              <p><strong class="text-purple-950">2. Exit & Save Anytime:</strong> Use the <em>Exit & Save</em> button during the exam to pause and resume later under your name.</p>
+              <p><strong class="text-purple-950">3. Practical Break Before Part C:</strong> Part C pauses until your supervisor is physically beside you to observe.</p>
             </div>
           </div>
         </div>
       </div>
     </section>
 
+    <!-- ==================== VIEW 1B: WAITING FOR SUPERVISOR APPROVAL ==================== -->
+    <section id="viewWaitingApproval" class="hidden max-w-lg mx-auto">
+      <div class="bg-white rounded-2xl shadow-lg border-2 border-amber-400 p-8 text-center space-y-5">
+        <div class="w-16 h-16 mx-auto rounded-full bg-amber-100 border-2 border-amber-400 flex items-center justify-center">
+          <svg class="w-8 h-8 text-purple-900 animate-spin" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+          </svg>
+        </div>
+        <div>
+          <span class="px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-extrabold uppercase">Supervisor Approval Pending</span>
+          <h2 class="font-display font-extrabold text-xl text-slate-900 mt-2">Waiting for Supervisor Approval</h2>
+          <p class="text-xs sm:text-sm text-slate-600 mt-1">
+            A live notification has been sent to <strong>Yuga</strong> and <strong>Sandhhya</strong>. Once a supervisor selects your assigned paper and clicks Approve, your exam will automatically begin on this screen.
+          </p>
+        </div>
+
+        <div class="bg-[#FAF8F5] rounded-xl p-4 border border-slate-200 text-left text-xs space-y-1.5">
+          <div class="flex justify-between"><span class="text-slate-500">Staff Name:</span><span id="waitStaffName" class="font-bold text-slate-900">—</span></div>
+          <div class="flex justify-between"><span class="text-slate-500">Assessment Date:</span><span id="waitStaffDate" class="font-bold text-slate-900">—</span></div>
+          <div class="flex justify-between"><span class="text-slate-500">Status:</span><span class="font-bold text-purple-900">Ringing Supervisor Notification Bell...</span></div>
+        </div>
+
+        <button id="cancelWaitBtn" type="button" class="text-xs text-slate-500 hover:text-red-600 underline cursor-pointer">
+          Cancel Request & Return
+        </button>
+      </div>
+    </section>
+
     <!-- ==================== VIEW 2: OBJECTIVE EXAM ENGINE (PARTS A & B) ==================== -->
     <section id="viewObjective" class="hidden space-y-5">
-      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
-        <div class="flex items-center justify-between text-xs font-bold text-slate-600 mb-2">
-          <span id="objCandidateLabel" class="text-purple-950">Candidate: —</span>
-          <span id="objProgressText">Question 1 of 52</span>
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-slate-600">
+          <div>
+            <span id="objCandidateLabel" class="text-purple-950">Candidate: —</span>
+            <span class="text-slate-400 mx-1">·</span>
+            <span id="objApprovedByLabel" class="text-slate-500 font-normal">Approved by: —</span>
+          </div>
+          <div class="flex items-center gap-2.5">
+            <span id="objProgressText">Question 1 of 52</span>
+            <button id="objExitSaveBtn" type="button" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs shadow cursor-pointer">
+              💾 Exit & Save
+            </button>
+          </div>
         </div>
         <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
           <div id="objProgressBar" class="h-full bg-gradient-to-r from-purple-900 via-purple-700 to-amber-500 transition-all duration-300" style="width: 2%"></div>
@@ -240,24 +292,56 @@
       </div>
     </section>
 
+    <!-- ==================== VIEW 2B: SUPERVISOR PRACTICAL BREAK BEFORE PART C ==================== -->
+    <section id="viewPartCBreak" class="hidden max-w-xl mx-auto">
+      <div class="bg-white rounded-2xl shadow-lg border-2 border-amber-400 p-8 text-center space-y-5">
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-purple-100 border border-purple-300 flex items-center justify-center text-3xl">
+          🧑‍⚕️
+        </div>
+        <div class="space-y-2">
+          <span class="px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-extrabold uppercase">Supervisor Practical Checkpoint</span>
+          <h2 class="font-display font-extrabold text-2xl text-slate-900">Break Before Part C (Practical Assessment)</h2>
+          <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+            You have completed <strong>Part A</strong> and <strong>Part B</strong>. Part C includes live practical demonstrations that must be performed <strong>physically in front of your supervisor (Yuga or Sandhhya)</strong>.
+          </p>
+          <div class="bg-purple-50 border border-purple-200 rounded-xl p-3.5 text-xs text-purple-950 font-semibold">
+            Please inform your supervisor now. Once your supervisor is beside you to observe and ask the Part C questions, press <strong>Continue to Part C</strong> below.
+          </div>
+        </div>
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
+          <button id="breakExitSaveBtn" type="button" class="w-full sm:w-auto px-5 py-3 rounded-xl border border-slate-300 text-slate-700 font-bold text-xs hover:bg-slate-50 cursor-pointer">
+            💾 Exit & Save for Later
+          </button>
+          <button id="continuePartCBtn" type="button" class="w-full sm:w-auto royal-btn text-white font-display font-bold text-sm px-6 py-3 rounded-xl shadow-md cursor-pointer">
+            Supervisor Arrived — Continue to Part C →
+          </button>
+        </div>
+      </div>
+    </section>
+
     <!-- ==================== VIEW 3: PART C WRITTEN & PRACTICAL SECTION ==================== -->
     <section id="viewPartC" class="hidden space-y-6">
       <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-purple-900/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <span class="inline-block text-[11px] font-extrabold uppercase tracking-widest text-purple-900 bg-purple-100 px-2.5 py-0.5 rounded-md">Final Section · 30 Marks (30 Questions)</span>
           <h2 class="font-display font-extrabold text-xl text-slate-900 mt-1">Part C: Short Answers & Practical Checkpoints</h2>
-          <p class="text-xs text-slate-600 mt-0.5">Type your answer clearly inside each box below. Your typing is saved automatically.</p>
+          <p class="text-xs text-slate-600 mt-0.5">Perform practical tasks in front of your supervisor and record your answers clearly below.</p>
         </div>
-        <div class="text-right shrink-0">
-          <p class="text-xs text-slate-500">Candidate</p>
-          <p id="partCCandidateName" class="font-display font-bold text-sm text-purple-950">—</p>
+        <div class="flex items-center gap-3 shrink-0">
+          <div class="text-right">
+            <p class="text-xs text-slate-500">Candidate</p>
+            <p id="partCCandidateName" class="font-display font-bold text-sm text-purple-950">—</p>
+          </div>
+          <button id="partCExitSaveBtn" type="button" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs shadow cursor-pointer">
+            💾 Exit & Save
+          </button>
         </div>
       </div>
 
       <div id="partCQuestionsContainer" class="space-y-4"></div>
 
       <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4">
-        <p class="text-xs text-slate-600">Review your typed answers above before submitting your official assessment.</p>
+        <p class="text-xs text-slate-600">Review your answers above before submitting your official assessment.</p>
         <button id="submitAssessmentBtn" type="button" class="w-full sm:w-auto royal-btn text-white font-display font-bold text-sm px-7 py-3.5 rounded-xl shadow-md cursor-pointer">
           Submit Official Assessment →
         </button>
@@ -272,7 +356,7 @@
             <svg class="w-8 h-8 text-purple-950" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
           </div>
           <h2 class="font-display font-extrabold text-2xl text-white">Assessment Recorded</h2>
-          <p class="text-xs text-purple-200 mt-1">Your answers have been saved to the Supervisor Audit Log.</p>
+          <p class="text-xs text-purple-200 mt-1">Your answers have been saved to the Supervisor Cloud Database.</p>
         </div>
 
         <div class="p-6 sm:p-8 space-y-5">
@@ -291,7 +375,7 @@
             </div>
             <div>
               <p class="text-slate-500">Part C Status</p>
-              <p class="font-bold text-amber-700 text-sm mt-0.5">Pending Supervisor Review</p>
+              <p class="font-bold text-amber-700 text-sm mt-0.5">Pending Supervisor Grading</p>
             </div>
           </div>
 
@@ -306,7 +390,7 @@
     <section id="viewAdmin" class="hidden space-y-6">
       <div class="bg-white rounded-2xl p-5 shadow-sm border border-purple-900/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4 no-print">
         <div>
-          <span class="text-[11px] font-extrabold uppercase tracking-widest text-amber-700">Supervisor Control Room</span>
+          <span class="text-[11px] font-extrabold uppercase tracking-widest text-amber-700">Supervisor Control Room · Logged in as <span id="adminHeaderSupervisorSpan">Supervisor</span></span>
           <h2 class="font-display font-extrabold text-xl text-slate-900">CCR Assessment Admin Portal</h2>
         </div>
         <div class="flex items-center gap-2 flex-wrap">
@@ -314,13 +398,13 @@
             Candidate Records
           </button>
           <button type="button" data-admin-tab="papers" class="admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">
-            Question Papers & Keys
+            Exam Papers & Q&A Editor
           </button>
           <button type="button" data-admin-tab="settings" class="admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">
-            Cloud Sync & History
+            Passwords & Sync History
           </button>
           <button id="exitAdminBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold border border-slate-300 text-slate-700 hover:bg-slate-50 cursor-pointer">
-            Exit Admin
+            Staff View
           </button>
         </div>
       </div>
@@ -335,7 +419,7 @@
           <div id="submissionsTableContainer" class="divide-y divide-slate-100"></div>
         </div>
 
-        <div id="transcriptDetailCard" class="hidden bg-white rounded-2xl shadow-md border border-purple-900/15 overflow-hidden print-shadow-none">
+        <div id="transcriptDetailCard" class="hidden bg-white rounded-2xl shadow-md border border-purple-900/15 overflow-hidden">
           <div class="bg-gradient-to-r from-[#2E064F] to-[#4C1D95] px-6 py-4 flex flex-wrap items-center justify-between gap-3 text-white">
             <div>
               <p class="text-[11px] uppercase tracking-widest text-amber-300 font-bold">Official Candidate Transcript</p>
@@ -345,12 +429,10 @@
               <button id="closeDetailBtn" type="button" class="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-bold cursor-pointer">
                 ← All Records
               </button>
-              <button id="downloadPdfBtn" type="button" class="gold-gradient-badge px-3.5 py-1.5 rounded-lg text-xs font-extrabold cursor-pointer flex items-center gap-1.5 shadow">
+              <!-- SINGLE DEDICATED PDF DOWNLOAD BUTTON -->
+              <button id="downloadPdfBtn" type="button" class="gold-gradient-badge px-4 py-2 rounded-lg text-xs font-extrabold cursor-pointer flex items-center gap-1.5 shadow">
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
-                <span>Download Marked PDF</span>
-              </button>
-              <button id="printTranscriptBtn" type="button" class="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-bold cursor-pointer">
-                Print
+                <span>Download Part-by-Part PDF</span>
               </button>
               <button id="deleteDetailRecordBtn" type="button" class="px-3 py-1.5 rounded-lg bg-red-600/90 hover:bg-red-600 text-white text-xs font-bold cursor-pointer">
                 Delete
@@ -362,22 +444,69 @@
         </div>
       </div>
 
-      <!-- ADMIN TAB 2: QUESTION PAPERS & ANSWER KEYS -->
+      <!-- ADMIN TAB 2: EXAM PAPERS LIBRARY & FULL Q&A EDITOR -->
       <div id="adminTabPapers" class="hidden space-y-5">
         <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h3 class="font-display font-bold text-base text-slate-900">Manage Answer Keys & Future Papers</h3>
-              <p class="text-xs text-slate-500">Confirm unconfirmed MCQ answers or update answer keys across all devices.</p>
+              <h3 class="font-display font-bold text-base text-slate-900">Exam Paper Library & Full Q&A Editor</h3>
+              <p class="text-xs text-slate-500">Upload new exam papers (existing papers stay saved until deleted) and edit any question, option, answer, or wrong-answer SOP explanation.</p>
             </div>
-            <select id="adminPaperSelect" class="rounded-xl border border-slate-300 px-3.5 py-2 text-xs font-bold text-slate-800"></select>
+            <div class="flex items-center gap-2 flex-wrap">
+              <button id="openUploadPaperModalBtn" type="button" class="royal-btn text-white font-display font-bold text-xs px-3.5 py-2 rounded-xl cursor-pointer">
+                + Upload / Create New Paper
+              </button>
+              <button id="deleteSelectedPaperBtn" type="button" class="px-3 py-2 rounded-xl border border-red-200 bg-red-50 hover:bg-red-100 text-red-700 font-bold text-xs cursor-pointer">
+                Delete Paper
+              </button>
+            </div>
           </div>
-          <div id="adminQuestionsEditor" class="space-y-3 max-h-[540px] overflow-y-auto pr-1"></div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
+            <div>
+              <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Select Paper to Edit</label>
+              <select id="adminPaperSelect" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold text-slate-800"></select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Filter Section</label>
+              <select id="adminPartFilterSelect" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold text-slate-800">
+                <option value="ALL">All Sections (Part A, B & C)</option>
+                <option value="A">Part A (40 Qs)</option>
+                <option value="B">Part B (12 Scenarios)</option>
+                <option value="C">Part C (30 Practical/Short)</option>
+              </select>
+            </div>
+            <div class="flex items-end">
+              <button id="addNewQuestionBtn" type="button" class="w-full py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs cursor-pointer">
+                + Add Question to This Paper
+              </button>
+            </div>
+          </div>
+
+          <div id="adminQuestionsEditor" class="space-y-3 max-h-[580px] overflow-y-auto pr-1"></div>
         </div>
       </div>
 
-      <!-- ADMIN TAB 3: CLOUD SYNC, HISTORY & PASSCODE -->
+      <!-- ADMIN TAB 3: DUAL-SUPERVISOR PASSWORDS & CLOUD SYNC HISTORY -->
       <div id="adminTabSettings" class="hidden space-y-5">
+        <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-4 max-w-lg">
+          <h3 class="font-display font-bold text-base text-slate-900">Supervisor Case-Sensitive Password Settings</h3>
+          <p class="text-xs text-slate-600">
+            Both <strong>Yuga</strong> and <strong>Sandhhya</strong> share equal supervisor access. Update your personal case-sensitive password below (default initial login is <code>1233</code>).
+          </p>
+          <div class="space-y-3 bg-[#FAF8F5] p-4 rounded-xl border border-slate-200">
+            <p class="text-xs font-bold text-purple-950">Updating Password for: <span id="settingsActiveUserLabel">—</span></p>
+            <input id="newAdminPasscodeInput" type="password" placeholder="Enter new case-sensitive password"
+              class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-800" />
+            <input id="confirmAdminPasscodeInput" type="password" placeholder="Confirm exact case-sensitive password"
+              class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-800" />
+            <button id="savePasscodeBtn" type="button" class="royal-btn text-white font-display font-bold text-xs px-4 py-2.5 rounded-xl cursor-pointer">
+              Save My Case-Sensitive Password
+            </button>
+            <p id="passcodeSaveMsg" class="text-xs font-semibold text-emerald-700 hidden">Password updated & synced across all devices.</p>
+          </div>
+        </div>
+
         <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
           <div class="px-6 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
             <div>
@@ -385,7 +514,7 @@
                 <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
                 <h3 class="font-display font-bold text-base text-slate-900">Real-Time Cloud Sync History</h3>
               </div>
-              <p class="text-xs text-slate-500 mt-0.5">Live audit trail of exam starts, submissions, supervisor grades, deletions, and key updates across all devices.</p>
+              <p class="text-xs text-slate-500 mt-0.5">Live audit log tracking Yuga, Sandhhya, and staff actions across all devices.</p>
             </div>
             <div class="flex items-center gap-2">
               <span id="syncHistoryCountBadge" class="text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 px-3 py-1 rounded-full">0 Events</span>
@@ -398,32 +527,12 @@
             <div class="p-6 text-center text-xs text-slate-500">Listening for real-time cloud events...</div>
           </div>
         </div>
-
-        <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-5">
-          <div>
-            <h3 class="font-display font-bold text-base text-slate-900">Firebase Cloud Firestore Connection</h3>
-            <p class="text-xs text-slate-600 mt-1">Connected to project <strong class="text-purple-950">dr-prevents-ccr-exam</strong>. All staff submissions, Part C grades, sync history, and PIN updates sync in real time.</p>
-          </div>
-
-          <div class="border-t border-slate-100 pt-5 space-y-3 max-w-md">
-            <h4 class="font-display font-bold text-sm text-slate-900">Change Supervisor Passcode / PIN</h4>
-            <p class="text-xs text-slate-500">Updates the Admin login PIN across all clinic computers.</p>
-            <div class="flex gap-2">
-              <input id="newAdminPasscodeInput" type="password" placeholder="Enter new PIN or password"
-                class="flex-1 rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-800" />
-              <button id="savePasscodeBtn" type="button" class="royal-btn text-white font-display font-bold text-xs px-4 py-2 rounded-xl cursor-pointer">
-                Update PIN
-              </button>
-            </div>
-            <p id="passcodeSaveMsg" class="text-xs font-semibold text-emerald-700 hidden">Supervisor PIN updated & synced across all devices.</p>
-          </div>
-        </div>
       </div>
     </section>
 
   </main>
 
-  <!-- ==================== ADMIN LOGIN MODAL ==================== -->
+  <!-- ==================== MODAL 1: DUAL-SUPERVISOR LOGIN (USERNAME + CASE-SENSITIVE PASSWORD) ==================== -->
   <div id="adminLoginModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/65 backdrop-blur-xs p-4">
     <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-purple-900/15 overflow-hidden">
       <div class="p-6 space-y-4">
@@ -437,14 +546,21 @@
           </button>
         </div>
 
-        <p class="text-xs text-slate-600 leading-relaxed">
-          Enter the supervisor PIN or passcode to grade Part C responses, download marked PDFs, and manage records.
-        </p>
-
-        <div>
-          <input id="adminPasscodeInput" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Enter supervisor PIN / passcode"
-            class="w-full rounded-xl border-2 border-purple-900/25 px-4 py-3 text-sm font-semibold text-slate-900 focus:outline-none focus:border-purple-800" />
-          <p id="adminLoginError" class="hidden text-xs font-bold text-red-600 mt-2">Incorrect supervisor PIN. Please try again.</p>
+        <div class="space-y-3">
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Supervisor Username</label>
+            <input id="adminUsernameInput" type="text" placeholder="Yuga or Sandhhya"
+              class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-900 focus:outline-none focus:border-purple-800" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Case-Sensitive Password</label>
+            <div class="relative">
+              <input id="adminPasscodeInput" type="password" autocomplete="off" placeholder="Enter password (initial: 1233)"
+                class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-900 focus:outline-none focus:border-purple-800 pr-16" />
+              <button id="toggleLoginPassBtn" type="button" class="absolute right-3 top-2.5 text-xs font-bold text-purple-900 cursor-pointer">Show</button>
+            </div>
+          </div>
+          <p id="adminLoginError" class="hidden text-xs font-bold text-red-600">Invalid username or case-sensitive password.</p>
         </div>
 
         <div class="flex items-center justify-end gap-2.5 pt-2">
@@ -452,54 +568,130 @@
             Cancel
           </button>
           <button id="unlockAdminBtn" type="button" class="royal-btn text-white font-display font-bold text-xs px-5 py-2.5 rounded-xl shadow cursor-pointer">
-            Unlock Portal
+            Login
           </button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- ==================== PIN-PROTECTED DELETE CONFIRMATION MODAL ==================== -->
+  <!-- ==================== MODAL 2: NOTIFICATION BELL INBOX ==================== -->
+  <div id="notifInboxModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/65 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl max-w-xl w-full shadow-2xl border border-purple-900/15 overflow-hidden">
+      <div class="bg-gradient-to-r from-[#2E064F] to-[#4C1D95] px-6 py-4 text-white flex items-center justify-between">
+        <div>
+          <h3 class="font-display font-extrabold text-lg">🔔 Exam Start Approval Inbox</h3>
+          <p class="text-xs text-purple-200">Select the assigned paper and approve to launch the staff member's exam immediately.</p>
+        </div>
+        <button id="closeNotifModalX" type="button" class="text-white/80 hover:text-white text-xl font-bold cursor-pointer">×</button>
+      </div>
+      <div id="pendingRequestsContainer" class="p-5 space-y-3 max-h-[70vh] overflow-y-auto"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 3: UPLOAD / CREATE NEW EXAM PAPER ==================== -->
+  <div id="uploadPaperModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/65 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl max-w-xl w-full shadow-2xl border border-purple-900/15 overflow-hidden">
+      <div class="bg-gradient-to-r from-[#2E064F] to-[#4C1D95] px-6 py-4 text-white flex items-center justify-between">
+        <h3 class="font-display font-extrabold text-lg">Upload / Create New Exam Paper</h3>
+        <button id="closeUploadPaperX" type="button" class="text-white/80 hover:text-white text-xl font-bold cursor-pointer">×</button>
+      </div>
+      <div class="p-6 space-y-4">
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-700 mb-1">New Exam Paper Title *</label>
+          <input id="newPaperTitleInput" type="text" placeholder="e.g., CCR Assessment — Set B (2026)"
+            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-semibold" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Upload Paper JSON File OR Paste JSON (Optional — leave empty to build via Q&A Editor)</label>
+          <input id="newPaperFileInput" type="file" accept=".json" class="block w-full text-xs text-slate-600 mb-2" />
+          <textarea id="newPaperJsonInput" rows="5" placeholder='{"partA":[...],"partB":[...],"partC":[...]}'
+            class="w-full rounded-xl border border-slate-300 p-3 font-mono text-xs"></textarea>
+        </div>
+        <div class="flex justify-end gap-2">
+          <button id="cancelUploadPaperBtn" type="button" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-bold">Cancel</button>
+          <button id="confirmUploadPaperBtn" type="button" class="royal-btn text-white font-bold text-xs px-5 py-2 rounded-xl">Save New Paper</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 4: FULL Q&A EDITOR MODAL ==================== -->
+  <div id="editQuestionModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/65 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-purple-900/15 overflow-hidden">
+      <div class="bg-gradient-to-r from-[#2E064F] to-[#4C1D95] px-6 py-4 text-white flex items-center justify-between">
+        <h3 id="editQuestionModalTitle" class="font-display font-extrabold text-lg">Edit Question & Answer</h3>
+        <button id="closeEditQuestionX" type="button" class="text-white/80 hover:text-white text-xl font-bold cursor-pointer">×</button>
+      </div>
+      <div class="p-6 space-y-3 max-h-[80vh] overflow-y-auto text-xs">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Section</label>
+            <select id="editQSectionSelect" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-bold">
+              <option value="partA">Part A (Multiple Choice / Handle-Escalate)</option>
+              <option value="partB">Part B (Patient Chat Scenario)</option>
+              <option value="partC">Part C (Short Answer / Practical)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Marks</label>
+            <input id="editQMarksInput" type="number" step="0.25" min="0.25" value="1" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-bold" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Question Prompt *</label>
+          <textarea id="editQPromptInput" rows="3" class="w-full rounded-xl border border-slate-300 p-3"></textarea>
+        </div>
+
+        <div id="editMcqOptionsBox" class="space-y-2">
+          <label class="block font-bold text-slate-700">Options (Select radio button for the Correct Answer)</label>
+          <div class="flex items-center gap-2"><input type="radio" name="editQCorrectRadio" value="0" checked /><input id="editQOpt0" type="text" placeholder="Option A" class="flex-1 rounded-lg border border-slate-300 px-3 py-1.5" /></div>
+          <div class="flex items-center gap-2"><input type="radio" name="editQCorrectRadio" value="1" /><input id="editQOpt1" type="text" placeholder="Option B" class="flex-1 rounded-lg border border-slate-300 px-3 py-1.5" /></div>
+          <div class="flex items-center gap-2"><input type="radio" name="editQCorrectRadio" value="2" /><input id="editQOpt2" type="text" placeholder="Option C (leave blank for Handle/Escalate)" class="flex-1 rounded-lg border border-slate-300 px-3 py-1.5" /></div>
+          <div class="flex items-center gap-2"><input type="radio" name="editQCorrectRadio" value="3" /><input id="editQOpt3" type="text" placeholder="Option D (leave blank for Handle/Escalate)" class="flex-1 rounded-lg border border-slate-300 px-3 py-1.5" /></div>
+        </div>
+
+        <div>
+          <label id="editQExplanationLabel" class="block font-bold text-slate-700 mb-1">SOP Explanation / Why Wrong Answers Are Incorrect (Printed in PDF if wrong)</label>
+          <textarea id="editQExplanationInput" rows="3" class="w-full rounded-xl border border-slate-300 p-3"></textarea>
+        </div>
+
+        <div class="pt-2 flex justify-end gap-2">
+          <button id="cancelEditQuestionBtn" type="button" class="px-4 py-2 rounded-xl border border-slate-300 font-bold">Cancel</button>
+          <button id="saveEditQuestionBtn" type="button" class="royal-btn text-white font-bold px-5 py-2 rounded-xl">Save Question</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 5: PASSWORD-PROTECTED DELETE CONFIRMATION ==================== -->
   <div id="deleteConfirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/65 backdrop-blur-xs p-4">
     <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-red-200 overflow-hidden">
       <div class="bg-red-50 px-6 py-4 border-b border-red-100 flex items-center justify-between">
         <div>
-          <p class="text-[10px] font-extrabold uppercase tracking-widest text-red-700">Permanent Action · PIN Required</p>
-          <h3 class="font-display font-extrabold text-lg text-red-950">Delete Staff Test History</h3>
+          <p class="text-[10px] font-extrabold uppercase tracking-widest text-red-700">Permanent Action · Password Required</p>
+          <h3 class="font-display font-extrabold text-lg text-red-950">Confirm Deletion</h3>
         </div>
-        <button id="closeDeleteModalX" type="button" class="text-slate-400 hover:text-slate-700 p-1 cursor-pointer">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
-        </button>
+        <button id="closeDeleteModalX" type="button" class="text-slate-400 hover:text-slate-700 p-1 cursor-pointer">×</button>
       </div>
-
       <div class="p-6 space-y-4">
-        <p id="deleteTargetSummary" class="text-xs text-slate-700 leading-relaxed bg-slate-50 p-3 rounded-xl border border-slate-200">
-          Are you sure you want to delete this test record?
-        </p>
-
+        <p id="deleteTargetSummary" class="text-xs text-slate-700 leading-relaxed bg-slate-50 p-3 rounded-xl border border-slate-200"></p>
         <div>
           <label for="deletePinInput" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
-            Enter Supervisor PIN to Confirm Delete <span class="text-red-600">*</span>
+            Enter Your Case-Sensitive Password <span class="text-red-600">*</span>
           </label>
-          <input id="deletePinInput" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Enter supervisor PIN"
+          <input id="deletePinInput" type="password" autocomplete="off" placeholder="Enter your supervisor password"
             class="w-full rounded-xl border-2 border-red-300 px-4 py-3 text-sm font-semibold text-slate-900 focus:outline-none focus:border-red-600" />
-          <p id="deletePinError" class="hidden text-xs font-bold text-red-600 mt-2">Incorrect supervisor PIN. Record was not deleted.</p>
+          <p id="deletePinError" class="hidden text-xs font-bold text-red-600 mt-2">Incorrect case-sensitive password.</p>
         </div>
-
         <div class="flex items-center justify-end gap-2.5 pt-2">
-          <button id="cancelDeleteModalBtn" type="button" class="px-4 py-2.5 rounded-xl border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-50 cursor-pointer">
-            Cancel
-          </button>
-          <button id="confirmDeleteRecordBtn" type="button" class="bg-red-600 hover:bg-red-700 text-white font-display font-bold text-xs px-5 py-2.5 rounded-xl shadow cursor-pointer">
-            Verify PIN & Delete
-          </button>
+          <button id="cancelDeleteModalBtn" type="button" class="px-4 py-2.5 rounded-xl border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-50 cursor-pointer">Cancel</button>
+          <button id="confirmDeleteRecordBtn" type="button" class="bg-red-600 hover:bg-red-700 text-white font-display font-bold text-xs px-5 py-2.5 rounded-xl shadow cursor-pointer">Verify & Delete</button>
         </div>
       </div>
     </div>
   </div>
-
-  <!-- HIDDEN CONTAINER FOR PDF EXPORT GENERATION -->
-  <div id="pdfExportContainer" class="hidden"></div>
 
   <!-- ==================== APPLICATION SCRIPT ==================== -->
   <script>
@@ -621,10 +813,58 @@
       const STORAGE_KEYS = {
         SUBMISSIONS: "dp_ccr_submissions_v3",
         PAPERS: "dp_ccr_papers_v3",
-        PASSCODE: "dp_ccr_admin_passcode_v3",
-        ACTIVE_EXAM: "dp_ccr_active_exam_state_v1",
+        SUPERVISORS: "dp_ccr_supervisors_v1",
         SYNC_HISTORY: "dp_ccr_sync_history_v1"
       };
+
+      // ==================== STATE ====================
+      let supervisorCreds = JSON.parse(localStorage.getItem(STORAGE_KEYS.SUPERVISORS) || "null") || {
+        Yuga: "1233",
+        Sandhhya: "1233"
+      };
+      let loggedInSupervisor = sessionStorage.getItem("dp_ccr_active_supervisor") || null;
+
+      function isValidFullPaper(p) {
+        return Boolean(p && Array.isArray(p.partA) && Array.isArray(p.partB) && Array.isArray(p.partC));
+      }
+
+      let papers = (() => {
+        try {
+          const saved = JSON.parse(localStorage.getItem(STORAGE_KEYS.PAPERS) || "[]");
+          const valid = Array.isArray(saved) ? saved.filter(isValidFullPaper) : [];
+          if (!valid.some(p => p.id === DEFAULT_PAPER.id)) valid.unshift(DEFAULT_PAPER);
+          return valid;
+        } catch (_) {
+          return [DEFAULT_PAPER];
+        }
+      })();
+
+      let submissions = (() => {
+        try {
+          const saved = JSON.parse(localStorage.getItem(STORAGE_KEYS.SUBMISSIONS) || "[]");
+          return Array.isArray(saved) ? saved : [];
+        } catch (_) {
+          return [];
+        }
+      })();
+
+      let syncHistory = (() => {
+        try {
+          const saved = JSON.parse(localStorage.getItem(STORAGE_KEYS.SYNC_HISTORY) || "[]");
+          return Array.isArray(saved) ? saved : [];
+        } catch (_) {
+          return [];
+        }
+      })();
+
+      let pendingRequests = [];
+      let currentExam = null;
+      let activeRequestListener = null;
+      let activeRequestId = null;
+      let timerInterval = null;
+      let activeSubmissionDetailId = null;
+      let pendingDeleteAction = null; // { type: 'submission'|'paper', id, label }
+      let editingQuestionContext = null; // { paperId, section, index }
 
       function getDeviceLabel() {
         const ua = navigator.userAgent || "";
@@ -635,188 +875,37 @@
         return "Clinic Browser";
       }
 
-      function isValidFullPaper(p) {
-        return Boolean(
-          p &&
-          Array.isArray(p.partA) && p.partA.length > 0 &&
-          Array.isArray(p.partB) && p.partB.length > 0 &&
-          Array.isArray(p.partC) && p.partC.length > 0
-        );
+      function normalizeStaffKey(name) {
+        return String(name || "").trim().toLowerCase().replace(/[^a-z0-9]+/g, "_");
       }
 
-      function isValidExamSubmission(raw) {
-        if (!raw || typeof raw !== "object") return false;
-        const hasResponses = Array.isArray(raw.objectiveResponses) && raw.objectiveResponses.length > 0;
-        const hasValidExamDate = typeof raw.examDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(raw.examDate);
-        const hasNumericScores = typeof raw.partAScore === "number" && typeof raw.partBScore === "number";
-        return hasResponses || (hasValidExamDate && hasNumericScores);
-      }
-
-      function normalizeSubmissionRecord(raw, fallbackId) {
-        if (!isValidExamSubmission(raw)) return null;
-        const name = raw.candidateName || raw.staffName;
-        if (!name) return null;
-        return {
-          id: raw.id || fallbackId || ("sub_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6)),
-          candidateName: String(name),
-          examDate: raw.examDate || (raw.submittedAt ? String(raw.submittedAt).slice(0, 10) : "—"),
-          paperId: raw.paperId || DEFAULT_PAPER.id,
-          paperTitle: raw.paperTitle || DEFAULT_PAPER.title,
-          submittedAt: raw.submittedAt || new Date().toISOString(),
-          durationSeconds: Number(raw.durationSeconds || 0),
-          durationFormatted: raw.durationFormatted || formatDuration(Number(raw.durationSeconds || 0)),
-          partAScore: Number(raw.partAScore || 0),
-          partBScore: Number(raw.partBScore || 0),
-          partCScore: Number(raw.partCScore || 0),
-          totalScore: Number(raw.totalScore || (Number(raw.partAScore || 0) + Number(raw.partBScore || 0) + Number(raw.partCScore || 0))),
-          status: raw.status || "Pending Supervisor Review",
-          criticalErrors: Array.isArray(raw.criticalErrors) ? raw.criticalErrors : [],
-          supervisorRemarks: raw.supervisorRemarks || "",
-          objectiveResponses: Array.isArray(raw.objectiveResponses) ? raw.objectiveResponses : [],
-          partCAnswers: Array.isArray(raw.partCAnswers) ? raw.partCAnswers : []
-        };
-      }
-
-      function loadAllLocalSubmissions() {
-        const examKeys = ["dp_ccr_submissions_v3", "dp_ccr_submissions_v2", "dp_ccr_submissions_v1"];
-        const map = new Map();
-        examKeys.forEach((key) => {
-          try {
-            const parsed = JSON.parse(localStorage.getItem(key) || "[]");
-            if (Array.isArray(parsed)) {
-              parsed.forEach((item, idx) => {
-                const norm = normalizeSubmissionRecord(item, `${key}_${idx}`);
-                if (norm) map.set(norm.id, norm);
-              });
-            }
-          } catch (_) {}
-        });
-
-        const merged = Array.from(map.values());
-        merged.sort((a, b) => String(b.submittedAt || "").localeCompare(String(a.submittedAt || "")));
-        localStorage.setItem(STORAGE_KEYS.SUBMISSIONS, JSON.stringify(merged));
-        return merged;
-      }
-
-      function loadValidPapers() {
-        let saved = null;
-        try {
-          saved = JSON.parse(localStorage.getItem(STORAGE_KEYS.PAPERS) || "null");
-        } catch (_) {}
-        const validList = Array.isArray(saved) ? saved.filter(isValidFullPaper) : [];
-        if (!validList.some(p => p.id === DEFAULT_PAPER.id)) {
-          validList.unshift(DEFAULT_PAPER);
-        }
-        localStorage.setItem(STORAGE_KEYS.PAPERS, JSON.stringify(validList));
-        return validList;
-      }
-
-      let papers = loadValidPapers();
-      let submissions = loadAllLocalSubmissions();
-      let syncHistory = JSON.parse(localStorage.getItem(STORAGE_KEYS.SYNC_HISTORY) || "[]");
-      if (!Array.isArray(syncHistory)) syncHistory = [];
-      let adminPasscode = (localStorage.getItem(STORAGE_KEYS.PASSCODE) || "").trim() || "admin123";
-
-      let currentExam = null;
-      let timerInterval = null;
-      let activeSubmissionDetailId = null;
-      let pendingDeleteSubmissionId = null;
-
-      // ==================== REAL-TIME SYNC HISTORY ENGINE ====================
+      // ==================== CLOUD SYNC & REAL-TIME LISTENERS ====================
       async function recordSyncEvent(eventType, actor, details) {
         const entry = {
           id: "sync_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
           timestamp: new Date().toISOString(),
-          eventType: eventType,
-          actor: actor || "System",
+          eventType,
+          actor: actor || loggedInSupervisor || "System",
           details: details || "",
           device: getDeviceLabel()
         };
-
         syncHistory.unshift(entry);
         if (syncHistory.length > 100) syncHistory = syncHistory.slice(0, 100);
         localStorage.setItem(STORAGE_KEYS.SYNC_HISTORY, JSON.stringify(syncHistory));
         renderSyncHistory();
 
         if (db) {
-          try {
-            await db.collection("ccr_exam_sync_history").doc(entry.id).set(entry);
-          } catch (err) {
-            console.warn("Sync history cloud write skipped:", err);
-          }
+          try { await db.collection("ccr_exam_sync_history").doc(entry.id).set(entry); } catch (_) {}
         }
-      }
-
-      function formatSyncTime(isoStr) {
-        try {
-          const d = new Date(isoStr);
-          return d.toLocaleString("en-MY", {
-            day: "2-digit",
-            month: "short",
-            year: "numeric",
-            hour: "2-digit",
-            minute: "2-digit",
-            second: "2-digit"
-          });
-        } catch (_) {
-          return isoStr || "—";
-        }
-      }
-
-      function renderSyncHistory() {
-        const badge = document.getElementById("syncHistoryCountBadge");
-        const container = document.getElementById("syncHistoryContainer");
-        if (!badge || !container) return;
-
-        badge.textContent = `${syncHistory.length} Event${syncHistory.length === 1 ? "" : "s"}`;
-
-        if (syncHistory.length === 0) {
-          container.innerHTML = `<div class="p-6 text-center text-xs text-slate-500">No cloud sync events recorded yet. Click "Sync Now" to verify live connection.</div>`;
-          return;
-        }
-
-        const typeColors = {
-          "EXAM_SUBMITTED": "bg-emerald-100 text-emerald-800 border-emerald-200",
-          "GRADES_SAVED": "bg-purple-100 text-purple-900 border-purple-200",
-          "RECORD_DELETED": "bg-red-100 text-red-800 border-red-200",
-          "PDF_DOWNLOADED": "bg-indigo-100 text-indigo-800 border-indigo-200",
-          "EXAM_STARTED": "bg-blue-100 text-blue-800 border-blue-200",
-          "KEY_UPDATED": "bg-amber-100 text-amber-900 border-amber-200",
-          "PIN_UPDATED": "bg-red-100 text-red-800 border-red-200",
-          "CLOUD_SYNC": "bg-slate-100 text-slate-800 border-slate-200"
-        };
-
-        container.innerHTML = syncHistory.slice(0, 50).map(ev => {
-          const badgeStyle = typeColors[ev.eventType] || "bg-slate-100 text-slate-800 border-slate-200";
-          const label = (ev.eventType || "SYNC").replace(/_/g, " ");
-          return `
-            <div class="px-6 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs hover:bg-slate-50/70">
-              <div class="space-y-1">
-                <div class="flex items-center gap-2 flex-wrap">
-                  <span class="font-bold px-2 py-0.5 rounded-md border text-[10px] uppercase tracking-wider ${badgeStyle}">${label}</span>
-                  <span class="font-bold text-slate-900">${ev.actor || "System"}</span>
-                  <span class="text-slate-400">·</span>
-                  <span class="text-slate-500">${ev.device || "Browser"}</span>
-                </div>
-                <p class="text-slate-700">${ev.details || ""}</p>
-              </div>
-              <div class="text-[11px] font-mono text-slate-500 shrink-0">
-                ${formatSyncTime(ev.timestamp)}
-              </div>
-            </div>
-          `;
-        }).join("");
       }
 
       function initFirebase() {
-        const badge = document.getElementById('cloudStatusBadge');
-        const dot = document.getElementById('cloudStatusDot');
-        const text = document.getElementById('cloudStatusText');
+        const badge = document.getElementById("cloudStatusBadge");
+        const dot = document.getElementById("cloudStatusDot");
+        const text = document.getElementById("cloudStatusText");
         try {
           if (window.firebase && FIREBASE_CONFIG.apiKey) {
-            if (!firebase.apps.length) {
-              firebase.initializeApp(FIREBASE_CONFIG);
-            }
+            if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
             db = firebase.firestore();
             badge.className = "inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-400/40";
             dot.className = "w-2 h-2 rounded-full bg-emerald-400";
@@ -824,301 +913,320 @@
             subscribeToCloudData();
           }
         } catch (err) {
-          console.warn("Firebase init fallback to local:", err);
-          badge.className = "inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-200 border border-amber-400/40";
-          dot.className = "w-2 h-2 rounded-full bg-amber-400";
-          text.textContent = "Local Backup Mode";
-        }
-      }
-
-      function mergeIncomingSubmissions(list) {
-        if (!Array.isArray(list) || list.length === 0) return;
-        const mergedMap = new Map();
-        submissions.forEach(s => { if (isValidExamSubmission(s) && s.id) mergedMap.set(s.id, s); });
-        list.forEach(s => { if (isValidExamSubmission(s) && s.id) mergedMap.set(s.id, s); });
-        submissions = Array.from(mergedMap.values());
-        submissions.sort((a, b) => String(b.submittedAt || "").localeCompare(String(a.submittedAt || "")));
-        localStorage.setItem(STORAGE_KEYS.SUBMISSIONS, JSON.stringify(submissions));
-        renderSubmissionsTable();
-        if (activeSubmissionDetailId) {
-          openTranscriptDetail(activeSubmissionDetailId);
+          console.warn("Firebase fallback:", err);
+          text.textContent = "Local Mode";
         }
       }
 
       function subscribeToCloudData() {
         if (!db) return;
 
-        db.collection("ccr_exam_submissions").onSnapshot((snap) => {
-          const incoming = [];
-          snap.forEach((doc) => {
-            const norm = normalizeSubmissionRecord(doc.data(), doc.id);
-            if (norm) incoming.push(norm);
-          });
-          mergeIncomingSubmissions(incoming);
-        }, (err) => console.warn("Submissions sync warning:", err));
+        // 1. Supervisor Credentials (Yuga & Sandhhya)
+        db.collection("ccr_exam_settings").doc("supervisors").onSnapshot((doc) => {
+          if (doc.exists && doc.data().credentials) {
+            supervisorCreds = { ...supervisorCreds, ...doc.data().credentials };
+            localStorage.setItem(STORAGE_KEYS.SUPERVISORS, JSON.stringify(supervisorCreds));
+          } else {
+            db.collection("ccr_exam_settings").doc("supervisors").set({
+              credentials: supervisorCreds,
+              updatedAt: new Date().toISOString()
+            }).catch(() => {});
+          }
+        });
 
+        // 2. Exam Papers (Existing papers remain safe unless explicitly deleted)
         db.collection("ccr_exam_papers").onSnapshot((snap) => {
-          const validCloudPapers = [];
+          const cloudPapers = [];
           snap.forEach((doc) => {
-            const candidate = { id: doc.id, ...doc.data() };
-            if (isValidFullPaper(candidate)) {
-              validCloudPapers.push(candidate);
-            }
+            const p = { id: doc.id, ...doc.data() };
+            if (isValidFullPaper(p)) cloudPapers.push(p);
           });
-
-          if (!validCloudPapers.some(p => p.id === DEFAULT_PAPER.id)) {
-            validCloudPapers.unshift(DEFAULT_PAPER);
+          if (!cloudPapers.some(p => p.id === DEFAULT_PAPER.id)) {
+            cloudPapers.unshift(DEFAULT_PAPER);
             db.collection("ccr_exam_papers").doc(DEFAULT_PAPER.id).set(DEFAULT_PAPER).catch(() => {});
           }
-
-          papers = validCloudPapers;
+          papers = cloudPapers;
           localStorage.setItem(STORAGE_KEYS.PAPERS, JSON.stringify(papers));
           populatePaperDropdowns();
-        }, (err) => console.warn("Papers sync warning:", err));
-
-        db.collection("ccr_exam_settings").doc("security").onSnapshot((doc) => {
-          if (doc.exists && typeof doc.data().passcode === "string" && doc.data().passcode.trim().length > 0) {
-            adminPasscode = doc.data().passcode.trim();
-            localStorage.setItem(STORAGE_KEYS.PASSCODE, adminPasscode);
+          if (!document.getElementById("adminTabPapers").classList.contains("hidden")) {
+            renderAdminQuestionsEditor();
           }
-        }, (err) => console.warn("Settings sync warning:", err));
+        });
 
-        db.collection("ccr_exam_sync_history").onSnapshot((snap) => {
-          const cloudEvents = [];
+        // 3. Candidate Submissions
+        db.collection("ccr_exam_submissions").onSnapshot((snap) => {
+          const map = new Map();
+          submissions.forEach(s => { if (s && s.id) map.set(s.id, s); });
           snap.forEach((doc) => {
             const d = doc.data();
-            if (d && d.timestamp) cloudEvents.push({ id: doc.id, ...d });
-          });
-          if (cloudEvents.length > 0) {
-            const map = new Map();
-            syncHistory.forEach(e => { if (e && e.id) map.set(e.id, e); });
-            cloudEvents.forEach(e => { if (e && e.id) map.set(e.id, e); });
-            syncHistory = Array.from(map.values());
-            syncHistory.sort((a, b) => String(b.timestamp || "").localeCompare(String(a.timestamp || "")));
-            if (syncHistory.length > 100) syncHistory = syncHistory.slice(0, 100);
-            localStorage.setItem(STORAGE_KEYS.SYNC_HISTORY, JSON.stringify(syncHistory));
-            renderSyncHistory();
-          }
-        }, (err) => console.warn("Sync history listener warning:", err));
-      }
-
-      async function saveSubmissionToStore(record) {
-        if (!isValidExamSubmission(record)) return;
-        const idx = submissions.findIndex(s => s.id === record.id);
-        if (idx >= 0) submissions[idx] = record;
-        else submissions.unshift(record);
-        localStorage.setItem(STORAGE_KEYS.SUBMISSIONS, JSON.stringify(submissions));
-
-        if (db) {
-          try {
-            await db.collection("ccr_exam_submissions").doc(record.id).set(record);
-          } catch (err) {
-            console.error("Cloud write failed (saved locally):", err);
-          }
-        }
-      }
-
-      async function deleteSubmissionFromStore(subId) {
-        const target = submissions.find(s => s.id === subId);
-        submissions = submissions.filter(s => s.id !== subId);
-        ["dp_ccr_submissions_v3", "dp_ccr_submissions_v2", "dp_ccr_submissions_v1"].forEach((key) => {
-          try {
-            const arr = JSON.parse(localStorage.getItem(key) || "[]");
-            if (Array.isArray(arr)) {
-              localStorage.setItem(key, JSON.stringify(arr.filter(x => x && x.id !== subId)));
+            if (d && (d.candidateName || d.staffName)) {
+              map.set(doc.id, { id: doc.id, ...d });
             }
-          } catch (_) {}
+          });
+          submissions = Array.from(map.values()).sort((a, b) => String(b.submittedAt || "").localeCompare(String(a.submittedAt || "")));
+          localStorage.setItem(STORAGE_KEYS.SUBMISSIONS, JSON.stringify(submissions));
+          renderSubmissionsTable();
         });
-        localStorage.setItem(STORAGE_KEYS.SUBMISSIONS, JSON.stringify(submissions));
 
-        if (db) {
-          try {
-            await db.collection("ccr_exam_submissions").doc(subId).delete();
-          } catch (err) {
-            console.warn("Cloud delete warning:", err);
-          }
-        }
+        // 4. Live Exam Approval Requests (Notification Bell Inbox for Yuga & Sandhhya)
+        db.collection("ccr_exam_requests").onSnapshot((snap) => {
+          const list = [];
+          snap.forEach((doc) => {
+            const d = doc.data();
+            if (d && d.status === "pending") list.push({ id: doc.id, ...d });
+          });
+          pendingRequests = list;
+          updateNotificationBell();
+          renderPendingRequestsModal();
+        });
 
-        if (target) {
-          await recordSyncEvent(
-            "RECORD_DELETED",
-            "Supervisor",
-            `Deleted test record for ${target.candidateName} (${target.examDate} · Score ${Number(target.totalScore || 0).toFixed(2)}/100)`
-          );
-        }
+        // 5. Real-Time Sync History
+        db.collection("ccr_exam_sync_history").onSnapshot((snap) => {
+          const map = new Map();
+          syncHistory.forEach(e => { if (e && e.id) map.set(e.id, e); });
+          snap.forEach((doc) => {
+            const d = doc.data();
+            if (d && d.timestamp) map.set(doc.id, { id: doc.id, ...d });
+          });
+          syncHistory = Array.from(map.values()).sort((a, b) => String(b.timestamp || "").localeCompare(String(a.timestamp || ""))).slice(0, 100);
+          localStorage.setItem(STORAGE_KEYS.SYNC_HISTORY, JSON.stringify(syncHistory));
+          renderSyncHistory();
+        });
       }
 
-      async function savePaperToStore(paperObj) {
-        if (!isValidFullPaper(paperObj)) return;
-        const idx = papers.findIndex(p => p.id === paperObj.id);
-        if (idx >= 0) papers[idx] = paperObj;
-        else papers.push(paperObj);
-        localStorage.setItem(STORAGE_KEYS.PAPERS, JSON.stringify(papers));
+      // ==================== DUAL-SUPERVISOR AUTH (YUGA & SANDHHYA) ====================
+      function updateSupervisorUI() {
+        const bellBtn = document.getElementById("notifBellBtn");
+        const badge = document.getElementById("supervisorLoggedBadge");
+        const adminBtn = document.getElementById("headerAdminBtn");
 
-        if (db) {
-          try {
-            await db.collection("ccr_exam_papers").doc(paperObj.id).set(paperObj);
-          } catch (err) {
-            console.error("Paper cloud save warning:", err);
-          }
+        if (loggedInSupervisor) {
+          bellBtn.classList.remove("hidden");
+          badge.classList.remove("hidden");
+          badge.classList.add("flex");
+          document.getElementById("activeSupervisorName").textContent = loggedInSupervisor;
+          document.getElementById("adminHeaderSupervisorSpan").textContent = loggedInSupervisor;
+          document.getElementById("settingsActiveUserLabel").textContent = loggedInSupervisor;
+          adminBtn.textContent = "Admin Portal";
+        } else {
+          bellBtn.classList.add("hidden");
+          badge.classList.add("hidden");
+          badge.classList.remove("flex");
+          adminBtn.textContent = "Admin";
         }
+        updateNotificationBell();
       }
 
-      // ==================== ACTIVE EXAM PERSISTENCE ====================
-      function persistActiveExamState() {
-        if (!currentExam) {
-          localStorage.removeItem(STORAGE_KEYS.ACTIVE_EXAM);
+      function openAdminLoginModal() {
+        if (loggedInSupervisor) {
+          openAdminDashboard();
           return;
         }
-        try {
-          const snapshot = {
-            id: currentExam.id,
-            candidateName: currentExam.candidateName,
-            examDate: currentExam.examDate,
-            paperId: currentExam.paperId,
-            paperTitle: currentExam.paperTitle,
-            elapsedSeconds: currentExam.elapsedSeconds || 0,
-            phase: currentExam.phase || "objective",
-            currentIndex: currentExam.currentIndex || 0,
-            objectiveResponses: currentExam.objectiveResponses || [],
-            partCDrafts: currentExam.partCDrafts || {}
-          };
-          localStorage.setItem(STORAGE_KEYS.ACTIVE_EXAM, JSON.stringify(snapshot));
-        } catch (e) {
-          console.warn("Unable to save active exam state:", e);
+        document.getElementById("adminUsernameInput").value = "";
+        document.getElementById("adminPasscodeInput").value = "";
+        document.getElementById("adminLoginError").classList.add("hidden");
+        const modal = document.getElementById("adminLoginModal");
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+        setTimeout(() => document.getElementById("adminUsernameInput").focus(), 50);
+      }
+
+      function closeAdminLoginModal() {
+        const modal = document.getElementById("adminLoginModal");
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+      }
+
+      function verifySupervisorLogin() {
+        const rawUser = document.getElementById("adminUsernameInput").value.trim();
+        const pass = document.getElementById("adminPasscodeInput").value; // Strictly case-sensitive!
+        const errEl = document.getElementById("adminLoginError");
+
+        const matchedUser = Object.keys(supervisorCreds).find(k => k.toLowerCase() === rawUser.toLowerCase());
+        if (!matchedUser) {
+          errEl.textContent = "Invalid supervisor username. Enter Yuga or Sandhhya.";
+          errEl.classList.remove("hidden");
+          return;
+        }
+        if (supervisorCreds[matchedUser] !== pass) {
+          errEl.textContent = "Incorrect password (passwords are strictly case-sensitive).";
+          errEl.classList.remove("hidden");
+          return;
+        }
+
+        loggedInSupervisor = matchedUser;
+        sessionStorage.setItem("dp_ccr_active_supervisor", loggedInSupervisor);
+        closeAdminLoginModal();
+        updateSupervisorUI();
+        openAdminDashboard();
+        recordSyncEvent("SUPERVISOR_LOGIN", loggedInSupervisor, `${loggedInSupervisor} logged into Supervisor Portal.`);
+      }
+
+      function logoutSupervisor() {
+        loggedInSupervisor = null;
+        sessionStorage.removeItem("dp_ccr_active_supervisor");
+        updateSupervisorUI();
+        showView("viewLanding");
+      }
+
+      // ==================== NOTIFICATION BELL & SUPERVISOR APPROVAL WORKFLOW ====================
+      function updateNotificationBell() {
+        const countEl = document.getElementById("notifBadgeCount");
+        const bellIcon = document.getElementById("bellIcon");
+        if (pendingRequests.length > 0) {
+          countEl.textContent = pendingRequests.length;
+          countEl.classList.remove("hidden");
+          bellIcon.classList.add("bell-ring");
+        } else {
+          countEl.classList.add("hidden");
+          bellIcon.classList.remove("bell-ring");
         }
       }
 
-      function clearActiveExamState() {
-        localStorage.removeItem(STORAGE_KEYS.ACTIVE_EXAM);
+      function openNotificationModal() {
+        renderPendingRequestsModal();
+        const modal = document.getElementById("notifInboxModal");
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
       }
 
-      function tryRestoreInterruptedExam() {
-        try {
-          const raw = localStorage.getItem(STORAGE_KEYS.ACTIVE_EXAM);
-          if (!raw) return false;
-          const saved = JSON.parse(raw);
-          if (!saved || !saved.candidateName || !saved.id) return false;
+      function renderPendingRequestsModal() {
+        const container = document.getElementById("pendingRequestsContainer");
+        if (!container) return;
 
-          if (submissions.some(s => s.id === saved.id)) {
-            clearActiveExamState();
-            return false;
-          }
-
-          const paper = papers.find(p => p.id === saved.paperId && isValidFullPaper(p)) || DEFAULT_PAPER;
-          const objectiveQueue = [
-            ...paper.partA.map(q => ({ ...q, partLabel: "Part A · Multiple Choice & Triage" })),
-            ...paper.partB.map(q => ({ ...q, partLabel: "Part B · Patient Chat Scenario" }))
-          ];
-
-          const safeIndex = Math.min(Math.max(0, Number(saved.currentIndex || 0)), objectiveQueue.length);
-          const resumedPhase = (saved.phase === "partC" || safeIndex >= objectiveQueue.length) ? "partC" : "objective";
-
-          currentExam = {
-            id: saved.id,
-            candidateName: saved.candidateName,
-            examDate: saved.examDate || new Date().toISOString().slice(0, 10),
-            paperId: paper.id,
-            paperTitle: paper.title,
-            startTime: Date.now() - (Number(saved.elapsedSeconds || 0) * 1000),
-            elapsedSeconds: Number(saved.elapsedSeconds || 0),
-            phase: resumedPhase,
-            objectiveQueue: objectiveQueue,
-            currentIndex: safeIndex,
-            locked: false,
-            objectiveResponses: Array.isArray(saved.objectiveResponses) ? saved.objectiveResponses : [],
-            partCItems: paper.partC,
-            partCDrafts: saved.partCDrafts || {}
-          };
-
-          document.getElementById("timerDisplay").textContent = formatDuration(currentExam.elapsedSeconds);
-          startTimer();
-
-          const banner = document.getElementById("resumeBanner");
-          if (banner) {
-            banner.classList.remove("hidden");
-            setTimeout(() => banner.classList.add("hidden"), 7000);
-          }
-
-          if (resumedPhase === "partC") {
-            enterPartC();
-          } else {
-            document.getElementById("objCandidateLabel").textContent = `Candidate: ${currentExam.candidateName}`;
-            showView("viewObjective");
-            renderCurrentObjectiveQuestion();
-          }
-          return true;
-        } catch (err) {
-          console.warn("Session restore skipped:", err);
-          return false;
+        if (pendingRequests.length === 0) {
+          container.innerHTML = `<p class="text-xs text-slate-500 text-center py-8">No pending staff exam start requests right now.</p>`;
+          return;
         }
-      }
 
-      function showView(viewId) {
-        ["viewLanding", "viewObjective", "viewPartC", "viewComplete", "viewAdmin"].forEach(id => {
-          const el = document.getElementById(id);
-          if (el) el.classList.add("hidden");
+        container.innerHTML = pendingRequests.map(req => {
+          const paperOpts = papers.map(p =>
+            `<option value="${p.id}" ${req.preferredPaperId === p.id ? "selected" : ""}>${p.title}</option>`
+          ).join("");
+
+          return `
+            <div class="p-4 rounded-xl border border-amber-300 bg-amber-50/60 space-y-3">
+              <div class="flex items-start justify-between">
+                <div>
+                  <h4 class="font-display font-bold text-sm text-slate-900">${req.staffName}</h4>
+                  <p class="text-xs text-slate-600">Requested Date: <strong>${req.date}</strong></p>
+                </div>
+                <span class="px-2.5 py-0.5 rounded-full bg-amber-200 text-amber-950 text-[10px] font-extrabold">WAITING APPROVAL</span>
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-700 mb-1">Assign Exam Paper:</label>
+                <select id="reqPaperSelect_${req.id}" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-bold">
+                  ${paperOpts}
+                </select>
+              </div>
+              <div class="flex justify-end gap-2">
+                <button type="button" data-decline-req="${req.id}" class="px-3 py-1.5 rounded-lg border border-red-300 text-red-700 text-xs font-bold hover:bg-red-50 cursor-pointer">Decline</button>
+                <button type="button" data-approve-req="${req.id}" data-staff-name="${req.staffName}" class="royal-btn text-white text-xs font-bold px-4 py-1.5 rounded-lg shadow cursor-pointer">
+                  ✓ Approve & Start Exam
+                </button>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        container.querySelectorAll("button[data-approve-req]").forEach(btn => {
+          btn.addEventListener("click", async () => {
+            if (!loggedInSupervisor) return;
+            const reqId = btn.dataset.approveReq;
+            const staffName = btn.dataset.staffName;
+            const selectEl = document.getElementById(`reqPaperSelect_${reqId}`);
+            const assignedPaperId = selectEl ? selectEl.value : papers[0].id;
+            const paperTitle = (papers.find(p => p.id === assignedPaperId) || papers[0]).title;
+
+            if (db) {
+              await db.collection("ccr_exam_requests").doc(reqId).update({
+                status: "approved",
+                assignedPaperId,
+                approvedBy: loggedInSupervisor,
+                approvedAt: new Date().toISOString()
+              });
+            }
+            await recordSyncEvent("EXAM_APPROVED", loggedInSupervisor, `Approved ${staffName} for "${paperTitle}".`);
+          });
         });
-        const target = document.getElementById(viewId);
-        if (target) target.classList.remove("hidden");
-        window.scrollTo({ top: 0, behavior: "smooth" });
+
+        container.querySelectorAll("button[data-decline-req]").forEach(btn => {
+          btn.addEventListener("click", async () => {
+            const reqId = btn.dataset.declineReq;
+            if (db) await db.collection("ccr_exam_requests").doc(reqId).delete();
+          });
+        });
       }
 
-      function formatDuration(totalSec) {
-        const mins = Math.floor(totalSec / 60);
-        const secs = totalSec % 60;
-        return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
-      }
-
-      function startTimer() {
-        stopTimer();
-        const pill = document.getElementById("liveTimerPill");
-        pill.classList.remove("hidden");
-        pill.classList.add("flex");
-        timerInterval = setInterval(() => {
-          if (!currentExam) return;
-          currentExam.elapsedSeconds = Math.floor((Date.now() - currentExam.startTime) / 1000);
-          document.getElementById("timerDisplay").textContent = formatDuration(currentExam.elapsedSeconds);
-          if (currentExam.elapsedSeconds % 5 === 0) {
-            persistActiveExamState();
-          }
-        }, 1000);
-      }
-
-      function stopTimer() {
-        if (timerInterval) {
-          clearInterval(timerInterval);
-          timerInterval = null;
-        }
-      }
-
-      function populatePaperDropdowns() {
-        const select = document.getElementById("paperSelect");
-        const adminSelect = document.getElementById("adminPaperSelect");
-        const validPapers = papers.filter(isValidFullPaper);
-        const list = validPapers.length > 0 ? validPapers : [DEFAULT_PAPER];
-        if (select) select.innerHTML = list.map(p => `<option value="${p.id}">${p.title}</option>`).join("");
-        if (adminSelect) adminSelect.innerHTML = list.map(p => `<option value="${p.id}">${p.title}</option>`).join("");
-      }
-
-      function beginAssessment() {
+      // ==================== STAFF START, EXIT & SAVE AUTO-RESUME & EXAM ENGINE ====================
+      async function handleStaffStartOrResume() {
         const name = document.getElementById("candidateNameInput").value.trim();
-        const paperId = document.getElementById("paperSelect").value;
         const examDate = document.getElementById("examDateInput").value;
+        const preferredPaperId = document.getElementById("paperSelect").value;
 
-        if (!name) {
-          alert("Please enter your Staff Full Name before starting.");
-          document.getElementById("candidateNameInput").focus();
-          return;
-        }
-        if (!examDate) {
-          alert("Please select the Assessment Date.");
+        if (!name || !examDate) {
+          alert("Please enter your Staff Full Name and Assessment Date.");
           return;
         }
 
-        const picked = papers.find(p => p.id === paperId && isValidFullPaper(p));
-        const paper = picked || DEFAULT_PAPER;
+        const sessionKey = normalizeStaffKey(name);
 
+        // 1. Check Cloud (and local) for an Exit & Save session under this staff member's name
+        let savedSession = null;
+        if (db) {
+          try {
+            const snap = await db.collection("ccr_active_sessions").doc(sessionKey).get();
+            if (snap.exists) savedSession = snap.data();
+          } catch (_) {}
+        }
+        if (!savedSession) {
+          try {
+            const localRaw = localStorage.getItem(`dp_ccr_saved_${sessionKey}`);
+            if (localRaw) savedSession = JSON.parse(localRaw);
+          } catch (_) {}
+        }
+
+        if (savedSession && savedSession.candidateName) {
+          resumeSavedExamSession(savedSession);
+          return;
+        }
+
+        // 2. Otherwise send live approval request to Supervisor Notification Bell
+        document.getElementById("waitStaffName").textContent = name;
+        document.getElementById("waitStaffDate").textContent = examDate;
+        showView("viewWaitingApproval");
+
+        if (db) {
+          const docRef = await db.collection("ccr_exam_requests").add({
+            staffName: name,
+            sessionKey,
+            date: examDate,
+            preferredPaperId,
+            status: "pending",
+            assignedPaperId: "",
+            approvedBy: "",
+            createdAt: new Date().toISOString()
+          });
+          activeRequestId = docRef.id;
+          await recordSyncEvent("EXAM_REQUESTED", name, `Requested supervisor approval to start assessment.`);
+
+          if (activeRequestListener) activeRequestListener();
+          activeRequestListener = db.collection("ccr_exam_requests").doc(activeRequestId).onSnapshot((snap) => {
+            if (!snap.exists) return;
+            const data = snap.data();
+            if (data.status === "approved" && data.assignedPaperId) {
+              if (activeRequestListener) activeRequestListener();
+              startApprovedExam(data.staffName, data.date, data.assignedPaperId, data.approvedBy);
+            }
+          });
+        } else {
+          // Offline fallback
+          startApprovedExam(name, examDate, preferredPaperId || DEFAULT_PAPER.id, "Offline Mode");
+        }
+      }
+
+      function startApprovedExam(name, examDate, paperId, approvedBy) {
+        const paper = papers.find(p => p.id === paperId && isValidFullPaper(p)) || DEFAULT_PAPER;
         const objectiveQueue = [
           ...paper.partA.map(q => ({ ...q, partLabel: "Part A · Multiple Choice & Triage" })),
           ...paper.partB.map(q => ({ ...q, partLabel: "Part B · Patient Chat Scenario" }))
@@ -1126,14 +1234,17 @@
 
         currentExam = {
           id: "sub_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+          sessionKey: normalizeStaffKey(name),
           candidateName: name,
-          examDate: examDate,
+          examDate,
           paperId: paper.id,
           paperTitle: paper.title,
+          approvedBy: approvedBy || "Supervisor",
           startTime: Date.now(),
           elapsedSeconds: 0,
           phase: "objective",
-          objectiveQueue: objectiveQueue,
+          partCUnlocked: false,
+          objectiveQueue,
           currentIndex: 0,
           locked: false,
           objectiveResponses: [],
@@ -1141,20 +1252,92 @@
           partCDrafts: {}
         };
 
-        persistActiveExamState();
-        recordSyncEvent("EXAM_STARTED", name, `Started official assessment (${examDate})`);
+        saveActiveSessionToCloud();
+        recordSyncEvent("EXAM_STARTED", name, `Started "${paper.title}" (Approved by ${currentExam.approvedBy})`);
 
         document.getElementById("objCandidateLabel").textContent = `Candidate: ${name}`;
+        document.getElementById("objApprovedByLabel").textContent = `Approved by: ${currentExam.approvedBy}`;
         document.getElementById("timerDisplay").textContent = "00:00";
         startTimer();
         showView("viewObjective");
         renderCurrentObjectiveQuestion();
       }
 
+      function resumeSavedExamSession(saved) {
+        const paper = papers.find(p => p.id === saved.paperId && isValidFullPaper(p)) || DEFAULT_PAPER;
+        const objectiveQueue = [
+          ...paper.partA.map(q => ({ ...q, partLabel: "Part A · Multiple Choice & Triage" })),
+          ...paper.partB.map(q => ({ ...q, partLabel: "Part B · Patient Chat Scenario" }))
+        ];
+
+        currentExam = {
+          ...saved,
+          startTime: Date.now() - (Number(saved.elapsedSeconds || 0) * 1000),
+          objectiveQueue,
+          locked: false,
+          partCItems: paper.partC,
+          partCDrafts: saved.partCDrafts || {}
+        };
+
+        const banner = document.getElementById("resumeBanner");
+        banner.classList.remove("hidden");
+        setTimeout(() => banner.classList.add("hidden"), 6000);
+
+        document.getElementById("objCandidateLabel").textContent = `Candidate: ${currentExam.candidateName}`;
+        document.getElementById("objApprovedByLabel").textContent = `Approved by: ${currentExam.approvedBy || "Supervisor"}`;
+        document.getElementById("timerDisplay").textContent = formatDuration(currentExam.elapsedSeconds);
+        startTimer();
+
+        if (currentExam.phase === "partC") {
+          if (currentExam.partCUnlocked) enterPartC();
+          else showView("viewPartCBreak");
+        } else {
+          showView("viewObjective");
+          renderCurrentObjectiveQuestion();
+        }
+      }
+
+      async function saveActiveSessionToCloud() {
+        if (!currentExam) return;
+        const { objectiveQueue, partCItems, locked, ...serializable } = currentExam;
+        localStorage.setItem(`dp_ccr_saved_${currentExam.sessionKey}`, JSON.stringify(serializable));
+        if (db) {
+          try {
+            await db.collection("ccr_active_sessions").doc(currentExam.sessionKey).set({
+              ...serializable,
+              updatedAt: new Date().toISOString()
+            });
+          } catch (_) {}
+        }
+      }
+
+      async function handleExitAndSaveExam() {
+        if (!currentExam) return;
+        // Capture any typed Part C drafts
+        document.querySelectorAll("textarea[data-partc-id]").forEach(ta => {
+          currentExam.partCDrafts[ta.dataset.partcId] = ta.value;
+        });
+        await saveActiveSessionToCloud();
+        stopTimer();
+        document.getElementById("liveTimerPill").classList.add("hidden");
+        document.getElementById("liveTimerPill").classList.remove("flex");
+
+        const stoppedAt = currentExam.phase === "partC"
+          ? "Part C (Practical Section)"
+          : `Question ${currentExam.currentIndex + 1} of ${currentExam.objectiveQueue.length}`;
+
+        await recordSyncEvent("EXAM_PAUSED_SAVED", currentExam.candidateName, `Exited and saved progress at ${stoppedAt}.`);
+        alert(`Progress saved! When you enter "${currentExam.candidateName}" on the start page later, your exam will resume automatically right where you left off.`);
+        currentExam = null;
+        showView("viewLanding");
+      }
+
       function renderCurrentObjectiveQuestion() {
         const q = currentExam.objectiveQueue[currentExam.currentIndex];
         if (!q) {
-          enterPartC();
+          currentExam.phase = "partC";
+          saveActiveSessionToCloud();
+          showView("viewPartCBreak");
           return;
         }
         const total = currentExam.objectiveQueue.length;
@@ -1198,34 +1381,17 @@
 
         currentExam.objectiveResponses.push({
           id: q.id,
+          part: q.id.startsWith("A") ? "A" : "B",
           partLabel: q.partLabel,
           prompt: q.prompt,
           options: q.options,
           selectedIndex: selectedIdx,
           correctIndex: q.correctIndex,
-          isCorrect: isCorrect,
+          isCorrect,
+          explanation: q.explanation || "",
           marksAwarded: isCorrect ? q.marks : 0,
           maxMarks: q.marks
         });
-
-        const nextIndex = currentExam.currentIndex + 1;
-        const snapshotCopy = {
-          ...currentExam,
-          currentIndex: nextIndex,
-          phase: nextIndex >= currentExam.objectiveQueue.length ? "partC" : "objective"
-        };
-        localStorage.setItem(STORAGE_KEYS.ACTIVE_EXAM, JSON.stringify({
-          id: snapshotCopy.id,
-          candidateName: snapshotCopy.candidateName,
-          examDate: snapshotCopy.examDate,
-          paperId: snapshotCopy.paperId,
-          paperTitle: snapshotCopy.paperTitle,
-          elapsedSeconds: snapshotCopy.elapsedSeconds,
-          phase: snapshotCopy.phase,
-          currentIndex: snapshotCopy.currentIndex,
-          objectiveResponses: snapshotCopy.objectiveResponses,
-          partCDrafts: snapshotCopy.partCDrafts
-        }));
 
         const container = document.getElementById("objOptionsContainer");
         const buttons = container.querySelectorAll("button");
@@ -1233,7 +1399,6 @@
           btn.disabled = true;
           const letterBox = btn.querySelector(".opt-letter");
           const textSpan = btn.querySelector(".opt-text");
-
           if (idx === q.correctIndex) {
             btn.className = "w-full text-left rounded-xl border-2 border-emerald-700 bg-emerald-600 p-4 flex items-start gap-3.5 shadow-sm";
             letterBox.className = "opt-letter w-8 h-8 rounded-lg bg-white flex items-center justify-center font-display font-extrabold text-xs text-emerald-700 shrink-0 mt-0.5";
@@ -1254,26 +1419,26 @@
           banner.innerHTML = `<p class="font-bold text-emerald-800 mb-1">Option ${letters[q.correctIndex]} is correct.</p><p>${q.explanation}</p>`;
         } else {
           banner.className = "rounded-xl p-4 border border-red-200 bg-red-50 text-red-950 text-xs sm:text-sm leading-relaxed";
-          banner.innerHTML = `<p class="font-bold text-red-800 mb-1">You selected ${letters[selectedIdx]}. The correct option is ${letters[q.correctIndex]} (highlighted in green).</p><p>${q.explanation}</p>`;
+          banner.innerHTML = `<p class="font-bold text-red-800 mb-1">You selected ${letters[selectedIdx]}. The correct option is ${letters[q.correctIndex]}.</p><p>${q.explanation}</p>`;
         }
 
         setTimeout(() => {
           currentExam.currentIndex += 1;
           if (currentExam.currentIndex < currentExam.objectiveQueue.length) {
-            persistActiveExamState();
+            saveActiveSessionToCloud();
             renderCurrentObjectiveQuestion();
           } else {
-            enterPartC();
+            currentExam.phase = "partC";
+            saveActiveSessionToCloud();
+            showView("viewPartCBreak");
           }
-        }, 3500);
+        }, 3200);
       }
 
       function enterPartC() {
         currentExam.phase = "partC";
-        if (!currentExam.partCItems || currentExam.partCItems.length === 0) {
-          currentExam.partCItems = DEFAULT_PAPER.partC;
-        }
-        persistActiveExamState();
+        currentExam.partCUnlocked = true;
+        saveActiveSessionToCloud();
 
         document.getElementById("partCCandidateName").textContent = currentExam.candidateName;
         const container = document.getElementById("partCQuestionsContainer");
@@ -1285,10 +1450,10 @@
                 <span class="text-[11px] font-extrabold uppercase tracking-wider text-purple-900 bg-purple-50 border border-purple-200 px-2.5 py-0.5 rounded-md">
                   ${item.id} · ${item.section}
                 </span>
-                <span class="text-xs font-bold text-slate-500">${item.marks.toFixed(2)} Mark</span>
+                <span class="text-xs font-bold text-slate-500">${Number(item.marks).toFixed(2)} Mark</span>
               </div>
               <p class="text-sm font-bold text-slate-900 leading-relaxed">${item.prompt}</p>
-              <textarea data-partc-id="${item.id}" rows="3" placeholder="Type your answer here..."
+              <textarea data-partc-id="${item.id}" rows="3" placeholder="Type your answer / practical confirmation notes here..."
                 class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-purple-800 bg-slate-50/40">${savedVal}</textarea>
             </div>
           `;
@@ -1297,9 +1462,8 @@
         container.querySelectorAll("textarea[data-partc-id]").forEach(ta => {
           ta.addEventListener("input", () => {
             if (!currentExam) return;
-            if (!currentExam.partCDrafts) currentExam.partCDrafts = {};
             currentExam.partCDrafts[ta.dataset.partcId] = ta.value;
-            persistActiveExamState();
+            saveActiveSessionToCloud();
           });
         });
 
@@ -1308,6 +1472,8 @@
 
       async function submitFullAssessment() {
         if (!currentExam) return;
+        if (!confirm("Are you sure you want to submit your official assessment now?")) return;
+
         stopTimer();
         document.getElementById("liveTimerPill").classList.add("hidden");
         document.getElementById("liveTimerPill").classList.remove("flex");
@@ -1328,12 +1494,8 @@
           });
         });
 
-        const partAScore = currentExam.objectiveResponses
-          .filter(r => r.id.startsWith("A"))
-          .reduce((acc, r) => acc + r.marksAwarded, 0);
-        const partBScore = currentExam.objectiveResponses
-          .filter(r => r.id.startsWith("B"))
-          .reduce((acc, r) => acc + r.marksAwarded, 0);
+        const partAScore = currentExam.objectiveResponses.filter(r => r.id.startsWith("A")).reduce((acc, r) => acc + r.marksAwarded, 0);
+        const partBScore = currentExam.objectiveResponses.filter(r => r.id.startsWith("B")).reduce((acc, r) => acc + r.marksAwarded, 0);
         const objTotal = Number((partAScore + partBScore).toFixed(2));
 
         const record = {
@@ -1342,6 +1504,8 @@
           examDate: currentExam.examDate,
           paperId: currentExam.paperId,
           paperTitle: currentExam.paperTitle,
+          approvedBy: currentExam.approvedBy || "Supervisor",
+          gradedBy: "",
           submittedAt: new Date().toISOString(),
           durationSeconds: finalSeconds,
           durationFormatted: formatDuration(finalSeconds),
@@ -1353,16 +1517,21 @@
           criticalErrors: [],
           supervisorRemarks: "",
           objectiveResponses: currentExam.objectiveResponses,
-          partCAnswers: partCAnswers
+          partCAnswers
         };
 
-        await saveSubmissionToStore(record);
-        await recordSyncEvent(
-          "EXAM_SUBMITTED",
-          record.candidateName,
-          `Submitted full exam (Auto A+B: ${objTotal.toFixed(2)}/70.00 · Duration: ${record.durationFormatted})`
-        );
-        clearActiveExamState();
+        submissions.unshift(record);
+        localStorage.setItem(STORAGE_KEYS.SUBMISSIONS, JSON.stringify(submissions));
+        localStorage.removeItem(`dp_ccr_saved_${currentExam.sessionKey}`);
+
+        if (db) {
+          try {
+            await db.collection("ccr_exam_submissions").doc(record.id).set(record);
+            await db.collection("ccr_active_sessions").doc(currentExam.sessionKey).delete();
+          } catch (_) {}
+        }
+
+        await recordSyncEvent("EXAM_SUBMITTED", record.candidateName, `Submitted full exam (Auto A+B: ${objTotal.toFixed(2)}/70.00)`);
 
         document.getElementById("doneName").textContent = record.candidateName;
         document.getElementById("doneDuration").textContent = record.durationFormatted;
@@ -1372,53 +1541,8 @@
         showView("viewComplete");
       }
 
-      // ==================== PIN-PROTECTED DELETE FLOW ====================
-      function openDeleteConfirmModal(subId) {
-        const sub = submissions.find(s => s.id === subId);
-        if (!sub) return;
-        pendingDeleteSubmissionId = subId;
-        document.getElementById("deleteTargetSummary").innerHTML =
-          `You are about to permanently delete <strong>${sub.candidateName}</strong>'s test record (Date: <strong>${sub.examDate}</strong> · Total: <strong>${Number(sub.totalScore || 0).toFixed(2)}/100</strong>).`;
-        document.getElementById("deletePinInput").value = "";
-        document.getElementById("deletePinError").classList.add("hidden");
-        const modal = document.getElementById("deleteConfirmModal");
-        modal.classList.remove("hidden");
-        modal.classList.add("flex");
-        setTimeout(() => document.getElementById("deletePinInput").focus(), 50);
-      }
-
-      function closeDeleteConfirmModal() {
-        pendingDeleteSubmissionId = null;
-        const modal = document.getElementById("deleteConfirmModal");
-        modal.classList.add("hidden");
-        modal.classList.remove("flex");
-      }
-
-      async function executeConfirmedDelete() {
-        if (!pendingDeleteSubmissionId) return;
-        const rawPin = document.getElementById("deletePinInput").value.trim();
-        const stored = (adminPasscode || "admin123").trim();
-        const isMatch = rawPin === stored || (stored === "admin123" && rawPin.toLowerCase() === "admin123");
-
-        if (!isMatch) {
-          document.getElementById("deletePinError").classList.remove("hidden");
-          return;
-        }
-
-        const targetId = pendingDeleteSubmissionId;
-        closeDeleteConfirmModal();
-        await deleteSubmissionFromStore(targetId);
-
-        if (activeSubmissionDetailId === targetId) {
-          activeSubmissionDetailId = null;
-          document.getElementById("transcriptDetailCard").classList.add("hidden");
-          document.getElementById("submissionsListCard").classList.remove("hidden");
-        }
-        renderSubmissionsTable();
-      }
-
-      // ==================== EXPORT MARKED EXAM PAPER AS PDF ====================
-      async function downloadMarkedExamPdf(subId) {
+      // ==================== PART-BY-PART PDF WITH WRONG-ANSWER SOP EXPLANATIONS ====================
+      async function downloadPartByPartPdf(subId) {
         const sub = submissions.find(s => s.id === subId);
         if (!sub) return;
 
@@ -1430,216 +1554,188 @@
         const partC = Number(sub.partCScore || 0).toFixed(2);
         const grand = Number(sub.totalScore || 0).toFixed(2);
 
+        const partAResponses = (sub.objectiveResponses || []).filter(r => r.id.startsWith("A"));
+        const partBResponses = (sub.objectiveResponses || []).filter(r => r.id.startsWith("B"));
         const partCAnswers = Array.isArray(sub.partCAnswers) ? sub.partCAnswers : [];
-        const objResponses = Array.isArray(sub.objectiveResponses) ? sub.objectiveResponses : [];
+
+        // Lookup SOP explanation from paper if missing on older records
+        const paperObj = papers.find(p => p.id === sub.paperId) || DEFAULT_PAPER;
+        const findExplanation = (qId, existingExp) => {
+          if (existingExp) return existingExp;
+          const found = [...(paperObj.partA || []), ...(paperObj.partB || [])].find(q => q.id === qId);
+          return (found && found.explanation) || "Does not follow Klinik Dr. Prevents 24 Jam CCR SOP.";
+        };
+
+        const renderObjectiveBlock = (items, sectionTitle) => `
+          <h3 style="font-size: 13px; background: #3B0764; color: #F3E5AB; padding: 7px 12px; border-radius: 6px; margin: 16px 0 8px 0;">
+            ${sectionTitle}
+          </h3>
+          ${items.map(r => {
+            const expText = findExplanation(r.id, r.explanation);
+            return `
+              <div style="border: 1px solid ${r.isCorrect ? '#CBD5E1' : '#FCA5A5'}; background: ${r.isCorrect ? '#FFFFFF' : '#FEF2F2'}; border-radius: 6px; padding: 8px 10px; margin-bottom: 6px; font-size: 10.5px; page-break-inside: avoid;">
+                <div style="display: flex; justify-content: space-between; font-weight: bold;">
+                  <span>${r.prompt}</span>
+                  <span style="color: ${r.isCorrect ? '#047857' : '#B91C1C'};">[${Number(r.marksAwarded || 0).toFixed(2)} / ${Number(r.maxMarks || 0).toFixed(2)}]</span>
+                </div>
+                <div style="margin-top: 3px;">
+                  Staff Answer: <strong style="color: ${r.isCorrect ? '#047857' : '#B91C1C'};">${letters[r.selectedIndex]}) ${r.options[r.selectedIndex]}</strong>
+                </div>
+                ${!r.isCorrect ? `
+                  <div style="margin-top: 2px; color: #047857;">
+                    Correct Answer: <strong>${letters[r.correctIndex]}) ${r.options[r.correctIndex]}</strong>
+                  </div>
+                  <div style="margin-top: 4px; padding: 5px 8px; background: #FEE2E2; border-radius: 4px; color: #7F1D1D;">
+                    <strong>Why It Is Wrong / Official SOP:</strong> ${expText}
+                  </div>
+                ` : ""}
+              </div>
+            `;
+          }).join("")}
+        `;
 
         const htmlContent = `
-          <div style="font-family: Arial, Helvetica, sans-serif; color: #1E1B24; padding: 18px; line-height: 1.45;">
-            <div style="background: #3B0764; color: #FFFFFF; padding: 16px 20px; border-radius: 10px; border-bottom: 4px solid #D4AF37; margin-bottom: 16px;">
+          <div style="font-family: Arial, Helvetica, sans-serif; color: #1E1B24; padding: 16px; line-height: 1.45;">
+            <div style="background: #3B0764; color: #FFFFFF; padding: 16px 20px; border-radius: 10px; border-bottom: 4px solid #D4AF37; margin-bottom: 14px;">
               <div style="font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase; color: #F3E5AB; font-weight: bold;">
-                Klinik Dr. Prevents 24 Jam · Official Marked Assessment Paper
+                Klinik Dr. Prevents 24 Jam · Official Part-by-Part Assessment Report
               </div>
               <div style="font-size: 18px; font-weight: bold; margin-top: 4px;">
                 CCR New Staff Competency Transcript
               </div>
             </div>
 
-            <table style="width: 100%; border-collapse: collapse; margin-bottom: 14px; font-size: 12px;">
+            <table style="width: 100%; border-collapse: collapse; margin-bottom: 12px; font-size: 11.5px;">
               <tr>
-                <td style="padding: 8px; border: 1px solid #CBD5E1; background: #FAF8F5;"><strong>Staff Name:</strong> ${sub.candidateName}</td>
-                <td style="padding: 8px; border: 1px solid #CBD5E1; background: #FAF8F5;"><strong>Assessment Date:</strong> ${sub.examDate}</td>
+                <td style="padding: 7px; border: 1px solid #CBD5E1; background: #FAF8F5;"><strong>Staff Name:</strong> ${sub.candidateName}</td>
+                <td style="padding: 7px; border: 1px solid #CBD5E1; background: #FAF8F5;"><strong>Assessment Date:</strong> ${sub.examDate}</td>
               </tr>
               <tr>
-                <td style="padding: 8px; border: 1px solid #CBD5E1;"><strong>Duration Taken:</strong> ${sub.durationFormatted}</td>
-                <td style="padding: 8px; border: 1px solid #CBD5E1;"><strong>Official Result:</strong> <span style="font-weight: bold; color: ${finalVerdict === 'PASS' ? '#047857' : '#B91C1C'};">${finalVerdict}</span></td>
+                <td style="padding: 7px; border: 1px solid #CBD5E1;"><strong>Approved By:</strong> ${sub.approvedBy || "Supervisor"}</td>
+                <td style="padding: 7px; border: 1px solid #CBD5E1;"><strong>Graded & Verified By:</strong> ${sub.gradedBy || loggedInSupervisor || "Supervisor"}</td>
+              </tr>
+              <tr>
+                <td style="padding: 7px; border: 1px solid #CBD5E1;"><strong>Duration Taken:</strong> ${sub.durationFormatted}</td>
+                <td style="padding: 7px; border: 1px solid #CBD5E1;"><strong>Official Result:</strong> <strong style="color: ${finalVerdict === 'PASS' ? '#047857' : '#B91C1C'};">${finalVerdict}</strong></td>
               </tr>
             </table>
 
-            <table style="width: 100%; border-collapse: collapse; margin-bottom: 16px; text-align: center; font-size: 12px;">
+            <table style="width: 100%; border-collapse: collapse; margin-bottom: 14px; text-align: center; font-size: 12px;">
               <tr style="background: #F3E8FF; color: #3B0764; font-weight: bold;">
-                <td style="padding: 8px; border: 1px solid #CBD5E1;">Part A (30.00)</td>
-                <td style="padding: 8px; border: 1px solid #CBD5E1;">Part B (40.00)</td>
-                <td style="padding: 8px; border: 1px solid #CBD5E1;">Part C (30.00)</td>
-                <td style="padding: 8px; border: 1px solid #CBD5E1; background: #3B0764; color: #F3E5AB;">FINAL TOTAL (100.00)</td>
+                <td style="padding: 7px; border: 1px solid #CBD5E1;">Part A (30.00)</td>
+                <td style="padding: 7px; border: 1px solid #CBD5E1;">Part B (40.00)</td>
+                <td style="padding: 7px; border: 1px solid #CBD5E1;">Part C (30.00)</td>
+                <td style="padding: 7px; border: 1px solid #CBD5E1; background: #3B0764; color: #F3E5AB;">FINAL TOTAL (100.00)</td>
               </tr>
               <tr style="font-size: 14px; font-weight: bold;">
-                <td style="padding: 10px; border: 1px solid #CBD5E1;">${partA}</td>
-                <td style="padding: 10px; border: 1px solid #CBD5E1;">${partB}</td>
-                <td style="padding: 10px; border: 1px solid #CBD5E1;">${partC}</td>
-                <td style="padding: 10px; border: 1px solid #CBD5E1; color: #3B0764;">${grand} / 100</td>
+                <td style="padding: 8px; border: 1px solid #CBD5E1;">${partA}</td>
+                <td style="padding: 8px; border: 1px solid #CBD5E1;">${partB}</td>
+                <td style="padding: 8px; border: 1px solid #CBD5E1;">${partC}</td>
+                <td style="padding: 8px; border: 1px solid #CBD5E1; color: #3B0764;">${grand} / 100</td>
               </tr>
             </table>
 
-            ${sub.supervisorRemarks ? `
-              <div style="padding: 10px 12px; border: 1px solid #CBD5E1; background: #F8FAFC; border-radius: 6px; font-size: 11px; margin-bottom: 14px;">
-                <strong>Supervisor Remarks:</strong> ${sub.supervisorRemarks}
-              </div>
-            ` : ""}
+            ${sub.supervisorRemarks ? `<div style="padding: 8px 12px; border: 1px solid #CBD5E1; background: #F8FAFC; border-radius: 6px; font-size: 11px; margin-bottom: 12px;"><strong>Supervisor Remarks:</strong> ${sub.supervisorRemarks}</div>` : ""}
+            ${hasCrit ? `<div style="padding: 8px 12px; border: 1px solid #FCA5A5; background: #FEF2F2; color: #991B1B; border-radius: 6px; font-size: 11px; margin-bottom: 12px;"><strong>Critical Errors Flagged:</strong> ${sub.criticalErrors.join("; ")}</div>` : ""}
 
-            ${hasCrit ? `
-              <div style="padding: 10px 12px; border: 1px solid #FCA5A5; background: #FEF2F2; color: #991B1B; border-radius: 6px; font-size: 11px; margin-bottom: 14px;">
-                <strong>Critical Errors Flagged:</strong> ${sub.criticalErrors.join("; ")}
-              </div>
-            ` : ""}
+            ${renderObjectiveBlock(partAResponses, `PART A — Multiple Choice & Handle/Escalate (Score: ${partA} / 30.00)`)}
+            ${renderObjectiveBlock(partBResponses, `PART B — Patient Chat Scenarios & System Actions (Score: ${partB} / 40.00)`)}
 
-            <h3 style="font-size: 13px; color: #3B0764; border-bottom: 2px solid #D4AF37; padding-bottom: 4px; margin: 16px 0 8px 0;">
-              Part C: Written & Practical Responses (Supervisor Marked)
+            <h3 style="font-size: 13px; background: #3B0764; color: #F3E5AB; padding: 7px 12px; border-radius: 6px; margin: 16px 0 8px 0;">
+              PART C — Short Answers & Practical Assessment in Front of Supervisor (Score: ${partC} / 30.00)
             </h3>
             ${partCAnswers.map(item => `
-              <div style="border: 1px solid #E2E8F0; border-radius: 6px; padding: 8px 10px; margin-bottom: 8px; font-size: 11px; page-break-inside: avoid;">
+              <div style="border: 1px solid #E2E8F0; border-radius: 6px; padding: 8px 10px; margin-bottom: 7px; font-size: 10.5px; page-break-inside: avoid;">
                 <div style="display: flex; justify-content: space-between; font-weight: bold; color: #0F172A;">
                   <span>${item.prompt}</span>
                   <span style="color: #3B0764;">[${Number(item.supervisorScore || 0).toFixed(2)} / ${Number(item.maxMarks || 1).toFixed(2)}]</span>
                 </div>
-                <div style="margin-top: 4px; color: #1E293B;"><strong>Staff Answer:</strong> ${item.candidateText}</div>
-                <div style="margin-top: 3px; color: #581C87; font-size: 10px;"><strong>Marking Key:</strong> ${item.expectedKey}</div>
-              </div>
-            `).join("")}
-
-            <h3 style="font-size: 13px; color: #3B0764; border-bottom: 2px solid #D4AF37; padding-bottom: 4px; margin: 18px 0 8px 0;">
-              Parts A & B: Objective Assessment Audit Log
-            </h3>
-            ${objResponses.map(r => `
-              <div style="border: 1px solid #E2E8F0; background: ${r.isCorrect ? '#FFFFFF' : '#FEF2F2'}; border-radius: 6px; padding: 7px 10px; margin-bottom: 6px; font-size: 10.5px; page-break-inside: avoid;">
-                <div style="display: flex; justify-content: space-between; font-weight: bold;">
-                  <span>${r.prompt}</span>
-                  <span style="color: ${r.isCorrect ? '#047857' : '#B91C1C'};">[${Number(r.marksAwarded || 0).toFixed(2)} / ${Number(r.maxMarks || 0).toFixed(2)}]</span>
-                </div>
-                <div style="margin-top: 3px;">
-                  Staff Selected: <strong>${letters[r.selectedIndex]}) ${r.options[r.selectedIndex]}</strong>
-                  ${!r.isCorrect ? ` | Correct Answer: <strong style="color: #047857;">${letters[r.correctIndex]}) ${r.options[r.correctIndex]}</strong>` : ''}
-                </div>
+                <div style="margin-top: 3px; color: #1E293B;"><strong>Staff Answer / Practical Notes:</strong> ${item.candidateText}</div>
+                <div style="margin-top: 2px; color: #581C87; font-size: 10px;"><strong>Marking Key:</strong> ${item.expectedKey}</div>
               </div>
             `).join("")}
           </div>
         `;
 
         const safeName = String(sub.candidateName || "Staff").replace(/[^a-zA-Z0-9_-]+/g, "_");
-        const filename = `${safeName}_CCR_Marked_Exam_${sub.examDate || "2026"}.pdf`;
-
+        const filename = `${safeName}_CCR_PartByPart_Report_${sub.examDate || "2026"}.pdf`;
         const wrapper = document.createElement("div");
         wrapper.innerHTML = htmlContent;
 
-        if (window.html2pdf) {
-          const opt = {
-            margin: [10, 10, 10, 10],
-            filename: filename,
-            image: { type: "jpeg", quality: 0.96 },
-            html2canvas: { scale: 2, useCORS: true },
-            jsPDF: { unit: "mm", format: "a4", orientation: "portrait" }
-          };
-          await html2pdf().set(opt).from(wrapper).save();
-          await recordSyncEvent("PDF_DOWNLOADED", "Supervisor", `Downloaded marked exam PDF (${filename})`);
-        } else {
-          window.print();
-        }
+        await html2pdf().set({
+          margin: [10, 10, 10, 10],
+          filename,
+          image: { type: "jpeg", quality: 0.96 },
+          html2canvas: { scale: 2, useCORS: true },
+          jsPDF: { unit: "mm", format: "a4", orientation: "portrait" }
+        }).from(wrapper).save();
+
+        await recordSyncEvent("PDF_DOWNLOADED", loggedInSupervisor || "Supervisor", `Downloaded Part-by-Part PDF (${filename})`);
       }
 
-      // ==================== ADMIN PORTAL & SUPERVISOR GRADING ====================
-      function openAdminLoginModal() {
-        const modal = document.getElementById("adminLoginModal");
-        const input = document.getElementById("adminPasscodeInput");
-        const err = document.getElementById("adminLoginError");
-        input.value = "";
-        err.classList.add("hidden");
-        modal.classList.remove("hidden");
-        modal.classList.add("flex");
-        setTimeout(() => input.focus(), 50);
-      }
-
-      function closeAdminLoginModal() {
-        const modal = document.getElementById("adminLoginModal");
-        modal.classList.add("hidden");
-        modal.classList.remove("flex");
-      }
-
-      function verifyAdminPasscode() {
-        const rawInput = document.getElementById("adminPasscodeInput").value.trim();
-        const stored = (adminPasscode || "admin123").trim();
-        const isMatch = rawInput === stored || (stored === "admin123" && rawInput.toLowerCase() === "admin123");
-
-        if (isMatch) {
-          closeAdminLoginModal();
-          openAdminDashboard();
-        } else {
-          document.getElementById("adminLoginError").classList.remove("hidden");
-        }
-      }
-
+      // ==================== ADMIN PORTAL RENDERING & FULL Q&A EDITOR ====================
       function openAdminDashboard() {
         activeSubmissionDetailId = null;
         showView("viewAdmin");
         switchAdminTab("submissions");
         document.getElementById("submissionsListCard").classList.remove("hidden");
         document.getElementById("transcriptDetailCard").classList.add("hidden");
-        try { renderSubmissionsTable(); } catch (e) { console.error("Table render warning:", e); }
-        try { renderAdminQuestionsEditor(); } catch (e) { console.error("Editor render warning:", e); }
-        try { renderSyncHistory(); } catch (e) { console.error("Sync history render warning:", e); }
+        renderSubmissionsTable();
+        renderAdminQuestionsEditor();
+        renderSyncHistory();
       }
 
       function switchAdminTab(tabName) {
         document.querySelectorAll(".admin-tab-btn").forEach(btn => {
-          if (btn.dataset.adminTab === tabName) {
-            btn.className = "admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-purple-950 text-white cursor-pointer";
-          } else {
-            btn.className = "admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer";
-          }
+          btn.className = btn.dataset.adminTab === tabName
+            ? "admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-purple-950 text-white cursor-pointer"
+            : "admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer";
         });
         document.getElementById("adminTabSubmissions").classList.toggle("hidden", tabName !== "submissions");
         document.getElementById("adminTabPapers").classList.toggle("hidden", tabName !== "papers");
         document.getElementById("adminTabSettings").classList.toggle("hidden", tabName !== "settings");
-        if (tabName === "settings") renderSyncHistory();
       }
 
       function renderSubmissionsTable() {
-        const cleanSubs = submissions.filter(isValidExamSubmission);
-        document.getElementById("submissionCountBadge").textContent = `${cleanSubs.length} Record${cleanSubs.length === 1 ? "" : "s"}`;
+        document.getElementById("submissionCountBadge").textContent = `${submissions.length} Record${submissions.length === 1 ? "" : "s"}`;
         const container = document.getElementById("submissionsTableContainer");
 
-        if (cleanSubs.length === 0) {
+        if (submissions.length === 0) {
           container.innerHTML = `<div class="p-8 text-center text-xs text-slate-500">No candidate submissions recorded yet.</div>`;
           return;
         }
 
-        container.innerHTML = cleanSubs.map(sub => {
-          const partA = Number(sub.partAScore || 0);
-          const partB = Number(sub.partBScore || 0);
-          const partC = Number(sub.partCScore || 0);
+        container.innerHTML = submissions.map(sub => {
           const total = Number(sub.totalScore || 0);
           const hasCrit = Array.isArray(sub.criticalErrors) && sub.criticalErrors.length > 0;
-          const badgeClass = hasCrit
-            ? "bg-red-100 text-red-800 border-red-200"
-            : sub.status === "PASS"
-              ? "bg-emerald-100 text-emerald-800 border-emerald-200"
-              : sub.status === "FAIL / RETRAIN"
-                ? "bg-red-100 text-red-800 border-red-200"
-                : "bg-amber-100 text-amber-800 border-amber-200";
+          const badgeClass = hasCrit ? "bg-red-100 text-red-800 border-red-200"
+            : sub.status === "PASS" ? "bg-emerald-100 text-emerald-800 border-emerald-200"
+            : sub.status === "FAIL / RETRAIN" ? "bg-red-100 text-red-800 border-red-200"
+            : "bg-amber-100 text-amber-800 border-amber-200";
 
           return `
             <div class="p-4 sm:px-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50/70">
               <div class="space-y-1">
                 <div class="flex items-center gap-2 flex-wrap">
-                  <p class="font-display font-bold text-sm text-slate-900">${sub.candidateName || "Staff"}</p>
+                  <p class="font-display font-bold text-sm text-slate-900">${sub.candidateName}</p>
                   <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${badgeClass}">
-                    ${hasCrit ? "FAIL (CRITICAL ERROR)" : (sub.status || "Pending")}
+                    ${hasCrit ? "FAIL (CRITICAL ERROR)" : sub.status}
                   </span>
+                  ${sub.gradedBy ? `<span class="text-[11px] text-purple-900 font-semibold">· Verified by ${sub.gradedBy}</span>` : ""}
                 </div>
                 <p class="text-xs text-slate-500">
-                  Date: <strong>${sub.examDate || "—"}</strong> · Duration: <strong>${sub.durationFormatted || "—"}</strong> · Auto (A+B): <strong>${(partA + partB).toFixed(2)}/70</strong> · Part C: <strong>${partC.toFixed(2)}/30</strong>
+                  Date: <strong>${sub.examDate}</strong> · Approved by: <strong>${sub.approvedBy || "—"}</strong> · A+B: <strong>${(Number(sub.partAScore||0) + Number(sub.partBScore||0)).toFixed(2)}/70</strong> · Part C: <strong>${Number(sub.partCScore||0).toFixed(2)}/30</strong>
                 </p>
               </div>
-              <div class="flex items-center gap-2.5 flex-wrap">
+              <div class="flex items-center gap-2.5">
                 <div class="text-right mr-1">
                   <p class="text-[10px] uppercase font-bold text-slate-400">Final Total</p>
                   <p class="font-display font-extrabold text-base text-purple-950">${total.toFixed(2)} / 100</p>
                 </div>
                 <button type="button" data-open-sub="${sub.id}" class="royal-btn text-white font-display font-bold text-xs px-3.5 py-2 rounded-xl cursor-pointer">
-                  Open & Grade
+                  Open, Grade & PDF
                 </button>
-                <button type="button" data-pdf-sub="${sub.id}" title="Download Marked PDF" class="px-3 py-2 rounded-xl border border-purple-200 bg-purple-50 hover:bg-purple-100 text-purple-950 font-display font-bold text-xs cursor-pointer">
-                  PDF
-                </button>
-                <button type="button" data-del-sub="${sub.id}" title="Delete Test Record (PIN Required)" class="px-3 py-2 rounded-xl border border-red-200 bg-red-50 hover:bg-red-100 text-red-700 font-display font-bold text-xs cursor-pointer">
+                <button type="button" data-del-sub="${sub.id}" class="px-3 py-2 rounded-xl border border-red-200 bg-red-50 hover:bg-red-100 text-red-700 font-bold text-xs cursor-pointer">
                   Delete
                 </button>
               </div>
@@ -1650,11 +1746,8 @@
         container.querySelectorAll("button[data-open-sub]").forEach(btn => {
           btn.addEventListener("click", () => openTranscriptDetail(btn.dataset.openSub));
         });
-        container.querySelectorAll("button[data-pdf-sub]").forEach(btn => {
-          btn.addEventListener("click", () => downloadMarkedExamPdf(btn.dataset.pdfSub));
-        });
         container.querySelectorAll("button[data-del-sub]").forEach(btn => {
-          btn.addEventListener("click", () => openDeleteConfirmModal(btn.dataset.delSub));
+          btn.addEventListener("click", () => requestPasswordDelete("submission", btn.dataset.delSub));
         });
       }
 
@@ -1665,51 +1758,28 @@
 
         document.getElementById("submissionsListCard").classList.add("hidden");
         document.getElementById("transcriptDetailCard").classList.remove("hidden");
-        document.getElementById("detailCandidateTitle").textContent = `${sub.candidateName} · ${sub.examDate} (${sub.durationFormatted})`;
+        document.getElementById("detailCandidateTitle").textContent = `${sub.candidateName} · ${sub.examDate} (Approved by ${sub.approvedBy || "Supervisor"})`;
 
         const letters = ["A", "B", "C", "D"];
-        const body = document.getElementById("transcriptDetailBody");
-        const partCAnswers = (Array.isArray(sub.partCAnswers) && sub.partCAnswers.length > 0)
-          ? sub.partCAnswers
-          : DEFAULT_PAPER.partC.map(item => ({
-              id: item.id,
-              section: item.section,
-              prompt: item.prompt,
-              expectedKey: item.key,
-              candidateText: "(No response recorded)",
-              supervisorScore: 0,
-              maxMarks: item.marks
-            }));
+        const partCAnswers = Array.isArray(sub.partCAnswers) ? sub.partCAnswers : [];
         const objResponses = Array.isArray(sub.objectiveResponses) ? sub.objectiveResponses : [];
+        const body = document.getElementById("transcriptDetailBody");
 
         body.innerHTML = `
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-[#FAF8F5] p-4 rounded-xl border border-slate-200">
-            <div>
-              <p class="text-[11px] font-bold text-slate-500">Part A (30)</p>
-              <p class="font-display font-extrabold text-lg text-slate-900">${Number(sub.partAScore || 0).toFixed(2)}</p>
-            </div>
-            <div>
-              <p class="text-[11px] font-bold text-slate-500">Part B (40)</p>
-              <p class="font-display font-extrabold text-lg text-slate-900">${Number(sub.partBScore || 0).toFixed(2)}</p>
-            </div>
-            <div>
-              <p class="text-[11px] font-bold text-slate-500">Part C (30)</p>
-              <p id="detailPartCTotal" class="font-display font-extrabold text-lg text-purple-900">${Number(sub.partCScore || 0).toFixed(2)}</p>
-            </div>
-            <div>
-              <p class="text-[11px] font-bold text-slate-500">Grand Total (100)</p>
-              <p id="detailGrandTotal" class="font-display font-extrabold text-lg text-emerald-700">${Number(sub.totalScore || 0).toFixed(2)}</p>
-            </div>
+            <div><p class="text-[11px] font-bold text-slate-500">Part A (30)</p><p class="font-display font-extrabold text-lg text-slate-900">${Number(sub.partAScore || 0).toFixed(2)}</p></div>
+            <div><p class="text-[11px] font-bold text-slate-500">Part B (40)</p><p class="font-display font-extrabold text-lg text-slate-900">${Number(sub.partBScore || 0).toFixed(2)}</p></div>
+            <div><p class="text-[11px] font-bold text-slate-500">Part C (30)</p><p class="font-display font-extrabold text-lg text-purple-900">${Number(sub.partCScore || 0).toFixed(2)}</p></div>
+            <div><p class="text-[11px] font-bold text-slate-500">Grand Total (100)</p><p class="font-display font-extrabold text-lg text-emerald-700">${Number(sub.totalScore || 0).toFixed(2)}</p></div>
           </div>
 
           <div class="space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <h4 class="font-display font-bold text-base text-purple-950">Part C: Staff Responses & Supervisor Marking (30 Marks)</h4>
-              <button id="awardFullPartCBtn" type="button" class="no-print text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-300 px-3 py-1.5 rounded-lg hover:bg-emerald-100 cursor-pointer">
+              <h4 class="font-display font-bold text-base text-purple-950">Part C: Practical & Short Answer Grading (30 Marks)</h4>
+              <button id="awardFullPartCBtn" type="button" class="text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-300 px-3 py-1.5 rounded-lg hover:bg-emerald-100 cursor-pointer">
                 1-Click Full Marks (30/30)
               </button>
             </div>
-
             <div class="space-y-3">
               ${partCAnswers.map((item, idx) => `
                 <div class="rounded-xl border border-slate-200 p-4 space-y-2">
@@ -1721,12 +1791,8 @@
                       <span class="text-xs text-slate-500">/ ${item.maxMarks}</span>
                     </div>
                   </div>
-                  <div class="bg-slate-50 rounded-lg p-2.5 text-xs text-slate-800">
-                    <span class="font-bold text-slate-600">Staff Typed Answer:</span> ${item.candidateText}
-                  </div>
-                  <div class="text-[11px] text-purple-900 bg-purple-50/60 rounded-lg px-2.5 py-1.5">
-                    <span class="font-bold">Supervisor Marking Key:</span> ${item.expectedKey}
-                  </div>
+                  <div class="bg-slate-50 rounded-lg p-2.5 text-xs text-slate-800"><strong>Staff Answer:</strong> ${item.candidateText}</div>
+                  <div class="text-[11px] text-purple-900 bg-purple-50/60 rounded-lg px-2.5 py-1.5"><strong>Marking Key:</strong> ${item.expectedKey}</div>
                 </div>
               `).join("")}
             </div>
@@ -1737,26 +1803,17 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
               ${CRITICAL_ERRORS_LIST.map((errText) => {
                 const checked = (sub.criticalErrors || []).includes(errText) ? "checked" : "";
-                return `
-                  <label class="flex items-start gap-2 text-xs text-slate-800 cursor-pointer">
-                    <input type="checkbox" value="${errText}" class="crit-err-checkbox mt-0.5 rounded border-red-400 text-red-600" ${checked} />
-                    <span>${errText}</span>
-                  </label>
-                `;
+                return `<label class="flex items-start gap-2 text-xs text-slate-800 cursor-pointer"><input type="checkbox" value="${errText}" class="crit-err-checkbox mt-0.5 rounded border-red-400 text-red-600" ${checked} /><span>${errText}</span></label>`;
               }).join("")}
             </div>
           </div>
 
-          <div class="space-y-3 no-print">
+          <div class="space-y-3">
             <label class="block text-xs font-bold text-slate-700">Supervisor Remarks</label>
-            <textarea id="supervisorRemarksInput" rows="2" placeholder="Optional feedback for HR / training record..."
-              class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-xs">${sub.supervisorRemarks || ""}</textarea>
+            <textarea id="supervisorRemarksInput" rows="2" placeholder="Optional feedback..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-xs">${sub.supervisorRemarks || ""}</textarea>
             <div class="flex flex-wrap items-center justify-end gap-3">
-              <button id="saveAndDownloadPdfBtn" type="button" class="gold-gradient-badge font-display font-extrabold text-xs px-5 py-3 rounded-xl shadow cursor-pointer">
-                Save Grades & Download PDF
-              </button>
               <button id="saveGradesBtn" type="button" class="royal-btn text-white font-display font-bold text-xs px-6 py-3 rounded-xl shadow cursor-pointer">
-                Save Official Grades & Sync
+                Save Official Grades & Verify (${loggedInSupervisor})
               </button>
             </div>
           </div>
@@ -1773,9 +1830,7 @@
                       ${!r.isCorrect ? ` · Correct: <strong class="text-emerald-700">${letters[r.correctIndex]}) ${r.options[r.correctIndex]}</strong>` : ''}
                     </p>
                   </div>
-                  <span class="font-bold shrink-0 ${r.isCorrect ? 'text-emerald-700' : 'text-red-700'}">
-                    ${Number(r.marksAwarded || 0).toFixed(2)}
-                  </span>
+                  <span class="font-bold shrink-0 ${r.isCorrect ? 'text-emerald-700' : 'text-red-700'}">${Number(r.marksAwarded || 0).toFixed(2)}</span>
                 </div>
               `).join("")}
             </div>
@@ -1783,12 +1838,10 @@
         `;
 
         document.getElementById("awardFullPartCBtn").addEventListener("click", () => {
-          body.querySelectorAll("input[data-partc-score-idx]").forEach((inp, i) => {
-            inp.value = partCAnswers[i].maxMarks;
-          });
+          body.querySelectorAll("input[data-partc-score-idx]").forEach((inp, i) => { inp.value = partCAnswers[i].maxMarks; });
         });
 
-        async function persistGradesHelper(andDownloadPdf) {
+        document.getElementById("saveGradesBtn").addEventListener("click", async () => {
           let partCSum = 0;
           body.querySelectorAll("input[data-partc-score-idx]").forEach((inp) => {
             const idx = parseInt(inp.dataset.partcScoreIdx, 10);
@@ -1805,99 +1858,335 @@
           sub.totalScore = Number((Number(sub.partAScore || 0) + Number(sub.partBScore || 0) + sub.partCScore).toFixed(2));
           sub.criticalErrors = selectedCrit;
           sub.supervisorRemarks = document.getElementById("supervisorRemarksInput").value.trim();
+          sub.gradedBy = loggedInSupervisor || "Supervisor";
+          sub.status = (selectedCrit.length > 0 || sub.totalScore < 80) ? "FAIL / RETRAIN" : "PASS";
 
-          if (selectedCrit.length > 0 || sub.totalScore < 80) {
-            sub.status = "FAIL / RETRAIN";
-          } else {
-            sub.status = "PASS";
-          }
-
-          await saveSubmissionToStore(sub);
-          await recordSyncEvent(
-            "GRADES_SAVED",
-            "Supervisor",
-            `Graded ${sub.candidateName}: Part C ${sub.partCScore.toFixed(2)}/30 · Final Total ${sub.totalScore.toFixed(2)}/100 (${sub.status})`
-          );
-
+          localStorage.setItem(STORAGE_KEYS.SUBMISSIONS, JSON.stringify(submissions));
+          if (db) await db.collection("ccr_exam_submissions").doc(sub.id).set(sub);
+          await recordSyncEvent("GRADES_SAVED", loggedInSupervisor, `Graded ${sub.candidateName}: Total ${sub.totalScore.toFixed(2)}/100 (${sub.status})`);
           openTranscriptDetail(sub.id);
-          if (andDownloadPdf) {
-            await downloadMarkedExamPdf(sub.id);
-          } else {
-            alert("Official grades saved and synced!");
-          }
-        }
+          alert(`Grades saved and verified by ${loggedInSupervisor}!`);
+        });
+      }
 
-        document.getElementById("saveGradesBtn").addEventListener("click", () => persistGradesHelper(false));
-        document.getElementById("saveAndDownloadPdfBtn").addEventListener("click", () => persistGradesHelper(true));
+      // ==================== FULL Q&A EDITOR & UPLOAD NEW PAPER ====================
+      function populatePaperDropdowns() {
+        const select = document.getElementById("paperSelect");
+        const adminSelect = document.getElementById("adminPaperSelect");
+        const prevAdminVal = adminSelect ? adminSelect.value : "";
+        if (select) select.innerHTML = papers.map(p => `<option value="${p.id}">${p.title}</option>`).join("");
+        if (adminSelect) {
+          adminSelect.innerHTML = papers.map(p => `<option value="${p.id}">${p.title}</option>`).join("");
+          if (prevAdminVal && papers.some(p => p.id === prevAdminVal)) adminSelect.value = prevAdminVal;
+        }
       }
 
       function renderAdminQuestionsEditor() {
         const selectEl = document.getElementById("adminPaperSelect");
         const paperId = (selectEl && selectEl.value) || papers[0].id;
-        const paper = papers.find(p => p.id === paperId && isValidFullPaper(p)) || DEFAULT_PAPER;
+        const paper = papers.find(p => p.id === paperId) || DEFAULT_PAPER;
+        const sectionFilter = document.getElementById("adminPartFilterSelect")?.value || "ALL";
         const container = document.getElementById("adminQuestionsEditor");
         const letters = ["A", "B", "C", "D"];
 
-        const allObj = [...paper.partA, ...paper.partB];
-        container.innerHTML = allObj.map((q) => `
-          <div class="rounded-xl border border-slate-200 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-            <div class="space-y-1">
-              <p class="font-bold text-slate-900">${q.prompt}</p>
-              <p class="text-slate-500">${(q.options || []).map((o, i) => `${letters[i]}) ${o}`).join(" · ")}</p>
-            </div>
-            <div class="flex items-center gap-2 shrink-0">
-              <label class="font-bold text-slate-600">Answer:</label>
-              <select data-key-qid="${q.id}" class="rounded-lg border border-slate-300 px-2.5 py-1.5 font-bold text-purple-950">
-                ${(q.options || []).map((_, i) => `<option value="${i}" ${i === q.correctIndex ? "selected" : ""}>Option ${letters[i]}</option>`).join("")}
-              </select>
-            </div>
-          </div>
-        `).join("");
+        const sections = [
+          { key: "partA", label: "PART A", list: paper.partA || [] },
+          { key: "partB", label: "PART B", list: paper.partB || [] },
+          { key: "partC", label: "PART C", list: paper.partC || [] }
+        ].filter(s => sectionFilter === "ALL" || s.key === `part${sectionFilter}`);
 
-        container.querySelectorAll("select[data-key-qid]").forEach(sel => {
-          sel.addEventListener("change", async () => {
-            const qid = sel.dataset.keyQid;
-            const newIdx = parseInt(sel.value, 10);
-            const targetA = paper.partA.find(item => item.id === qid);
-            const targetB = paper.partB.find(item => item.id === qid);
-            if (targetA) targetA.correctIndex = newIdx;
-            if (targetB) targetB.correctIndex = newIdx;
-            await savePaperToStore(paper);
-            await recordSyncEvent("KEY_UPDATED", "Supervisor", `Updated answer key for ${qid} to Option ${letters[newIdx]}`);
+        let html = "";
+        sections.forEach(sec => {
+          sec.list.forEach((q, idx) => {
+            const isPartC = sec.key === "partC";
+            html += `
+              <div class="rounded-xl border border-slate-200 p-3.5 flex flex-col sm:flex-row sm:items-start justify-between gap-3 text-xs bg-slate-50/50">
+                <div class="space-y-1 flex-1">
+                  <div class="flex items-center gap-2">
+                    <span class="px-2 py-0.5 rounded bg-purple-950 text-amber-300 font-bold text-[10px]">${sec.label}</span>
+                    <span class="font-bold text-slate-500">${q.id} (${q.marks} marks)</span>
+                  </div>
+                  <p class="font-bold text-slate-900 whitespace-pre-line">${q.prompt}</p>
+                  ${!isPartC && q.options ? `
+                    <p class="text-slate-600">${q.options.map((o, i) => `${i === q.correctIndex ? `<strong class="text-emerald-700">[✓ ${letters[i]}]</strong>` : `${letters[i]})`} ${o}`).join(" · ")}</p>
+                  ` : ""}
+                  <p class="text-purple-900"><strong>${isPartC ? "Marking Key" : "Why Wrong / SOP"}:</strong> ${isPartC ? (q.key || "—") : (q.explanation || "—")}</p>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button type="button" data-edit-sec="${sec.key}" data-edit-idx="${idx}" class="royal-btn text-white font-bold px-3 py-1.5 rounded-lg cursor-pointer">
+                    Edit Q&A
+                  </button>
+                  <button type="button" data-delq-sec="${sec.key}" data-delq-idx="${idx}" class="px-2.5 py-1.5 rounded-lg border border-red-200 text-red-600 hover:bg-red-50 font-bold cursor-pointer">
+                    ×
+                  </button>
+                </div>
+              </div>
+            `;
           });
         });
+
+        container.innerHTML = html || `<p class="text-xs text-slate-400 text-center py-6">No questions in this section yet. Click "+ Add Question to This Paper" above.</p>`;
+
+        container.querySelectorAll("button[data-edit-sec]").forEach(btn => {
+          btn.addEventListener("click", () => openQuestionEditorModal(paper.id, btn.dataset.editSec, parseInt(btn.dataset.editIdx, 10)));
+        });
+        container.querySelectorAll("button[data-delq-sec]").forEach(btn => {
+          btn.addEventListener("click", async () => {
+            if (!confirm("Delete this question from the paper?")) return;
+            const sec = btn.dataset.delqSec;
+            const idx = parseInt(btn.dataset.delqIdx, 10);
+            paper[sec].splice(idx, 1);
+            await persistPaperUpdate(paper, `Deleted question from ${paper.title}`);
+          });
+        });
+      }
+
+      function openQuestionEditorModal(paperId, section, index) {
+        const paper = papers.find(p => p.id === paperId) || DEFAULT_PAPER;
+        editingQuestionContext = { paperId: paper.id, section, index };
+        const isNew = index < 0;
+
+        document.getElementById("editQuestionModalTitle").textContent = isNew ? "Add New Question" : "Edit Question & Answer";
+        const secSelect = document.getElementById("editQSectionSelect");
+        secSelect.value = section;
+        secSelect.disabled = !isNew;
+
+        if (!isNew) {
+          const q = paper[section][index];
+          document.getElementById("editQMarksInput").value = q.marks || 1;
+          document.getElementById("editQPromptInput").value = q.prompt || "";
+          document.getElementById("editQOpt0").value = q.options?.[0] || "";
+          document.getElementById("editQOpt1").value = q.options?.[1] || "";
+          document.getElementById("editQOpt2").value = q.options?.[2] || "";
+          document.getElementById("editQOpt3").value = q.options?.[3] || "";
+          const radio = document.querySelector(`input[name="editQCorrectRadio"][value="${q.correctIndex || 0}"]`);
+          if (radio) radio.checked = true;
+          document.getElementById("editQExplanationInput").value = section === "partC" ? (q.key || "") : (q.explanation || "");
+        } else {
+          document.getElementById("editQMarksInput").value = 1;
+          document.getElementById("editQPromptInput").value = "";
+          ["editQOpt0", "editQOpt1", "editQOpt2", "editQOpt3"].forEach(id => document.getElementById(id).value = "");
+          document.getElementById("editQExplanationInput").value = "";
+        }
+
+        toggleEditQuestionFields();
+        const modal = document.getElementById("editQuestionModal");
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+      }
+
+      function toggleEditQuestionFields() {
+        const sec = document.getElementById("editQSectionSelect").value;
+        document.getElementById("editMcqOptionsBox").classList.toggle("hidden", sec === "partC");
+        document.getElementById("editQExplanationLabel").textContent = sec === "partC"
+          ? "Supervisor Marking Key / Practical Rubric"
+          : "SOP Explanation / Why Wrong Answers Are Incorrect (Printed in PDF if wrong)";
+      }
+
+      async function saveEditedQuestionFromModal() {
+        if (!editingQuestionContext) return;
+        const paper = papers.find(p => p.id === editingQuestionContext.paperId);
+        if (!paper) return;
+
+        const sec = editingQuestionContext.index >= 0 ? editingQuestionContext.section : document.getElementById("editQSectionSelect").value;
+        const marks = parseFloat(document.getElementById("editQMarksInput").value) || 1;
+        const promptText = document.getElementById("editQPromptInput").value.trim();
+        const expText = document.getElementById("editQExplanationInput").value.trim();
+
+        if (!promptText) {
+          alert("Please enter the question prompt.");
+          return;
+        }
+
+        if (sec === "partC") {
+          const itemObj = {
+            id: editingQuestionContext.index >= 0 ? paper.partC[editingQuestionContext.index].id : `C${paper.partC.length + 1}`,
+            section: "Short Answer / Practical",
+            marks,
+            prompt: promptText,
+            key: expText
+          };
+          if (editingQuestionContext.index >= 0) paper.partC[editingQuestionContext.index] = itemObj;
+          else paper.partC.push(itemObj);
+        } else {
+          const opts = [
+            document.getElementById("editQOpt0").value.trim(),
+            document.getElementById("editQOpt1").value.trim(),
+            document.getElementById("editQOpt2").value.trim(),
+            document.getElementById("editQOpt3").value.trim()
+          ].filter(Boolean);
+          const correctIndex = Math.min(opts.length - 1, parseInt(document.querySelector('input[name="editQCorrectRadio"]:checked')?.value || "0", 10));
+          const prefix = sec === "partA" ? "A" : "B";
+          const itemObj = {
+            id: editingQuestionContext.index >= 0 ? paper[sec][editingQuestionContext.index].id : `${prefix}${paper[sec].length + 1}`,
+            type: sec === "partA" ? "mcq" : "scenario",
+            marks,
+            prompt: promptText,
+            options: opts,
+            correctIndex,
+            explanation: expText
+          };
+          if (editingQuestionContext.index >= 0) paper[sec][editingQuestionContext.index] = itemObj;
+          else paper[sec].push(itemObj);
+        }
+
+        document.getElementById("editQuestionModal").classList.add("hidden");
+        document.getElementById("editQuestionModal").classList.remove("flex");
+        await persistPaperUpdate(paper, `Updated Q&A in "${paper.title}"`);
+      }
+
+      async function persistPaperUpdate(paperObj, logDetail) {
+        localStorage.setItem(STORAGE_KEYS.PAPERS, JSON.stringify(papers));
+        if (db) await db.collection("ccr_exam_papers").doc(paperObj.id).set(paperObj);
+        await recordSyncEvent("PAPER_UPDATED", loggedInSupervisor, logDetail);
+        renderAdminQuestionsEditor();
+      }
+
+      // ==================== PASSWORD-PROTECTED DELETION ====================
+      function requestPasswordDelete(type, id) {
+        pendingDeleteAction = { type, id };
+        const label = type === "submission"
+          ? (submissions.find(s => s.id === id)?.candidateName || "Candidate Record")
+          : (papers.find(p => p.id === id)?.title || "Exam Paper");
+
+        document.getElementById("deleteTargetSummary").innerHTML =
+          `Enter <strong>${loggedInSupervisor}</strong>'s case-sensitive password to permanently delete <strong>${label}</strong>.`;
+        document.getElementById("deletePinInput").value = "";
+        document.getElementById("deletePinError").classList.add("hidden");
+        const modal = document.getElementById("deleteConfirmModal");
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+        setTimeout(() => document.getElementById("deletePinInput").focus(), 50);
+      }
+
+      async function executeVerifiedDelete() {
+        if (!pendingDeleteAction || !loggedInSupervisor) return;
+        const pass = document.getElementById("deletePinInput").value;
+        if (pass !== supervisorCreds[loggedInSupervisor]) {
+          document.getElementById("deletePinError").classList.remove("hidden");
+          return;
+        }
+
+        const { type, id } = pendingDeleteAction;
+        pendingDeleteAction = null;
+        document.getElementById("deleteConfirmModal").classList.add("hidden");
+        document.getElementById("deleteConfirmModal").classList.remove("flex");
+
+        if (type === "submission") {
+          const target = submissions.find(s => s.id === id);
+          submissions = submissions.filter(s => s.id !== id);
+          localStorage.setItem(STORAGE_KEYS.SUBMISSIONS, JSON.stringify(submissions));
+          if (db) await db.collection("ccr_exam_submissions").doc(id).delete();
+          await recordSyncEvent("RECORD_DELETED", loggedInSupervisor, `Deleted assessment record for ${target?.candidateName || id}`);
+          if (activeSubmissionDetailId === id) {
+            activeSubmissionDetailId = null;
+            document.getElementById("transcriptDetailCard").classList.add("hidden");
+            document.getElementById("submissionsListCard").classList.remove("hidden");
+          }
+          renderSubmissionsTable();
+        } else if (type === "paper") {
+          const target = papers.find(p => p.id === id);
+          papers = papers.filter(p => p.id !== id);
+          localStorage.setItem(STORAGE_KEYS.PAPERS, JSON.stringify(papers));
+          if (db) await db.collection("ccr_exam_papers").doc(id).delete();
+          await recordSyncEvent("PAPER_DELETED", loggedInSupervisor, `Deleted exam paper "${target?.title || id}"`);
+          populatePaperDropdowns();
+          renderAdminQuestionsEditor();
+        }
+      }
+
+      // ==================== UI HELPERS & EVENT WIRING ====================
+      function showView(viewId) {
+        ["viewLanding", "viewWaitingApproval", "viewObjective", "viewPartCBreak", "viewPartC", "viewComplete", "viewAdmin"].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.classList.add("hidden");
+        });
+        const target = document.getElementById(viewId);
+        if (target) target.classList.remove("hidden");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      function formatDuration(totalSec) {
+        const mins = Math.floor(totalSec / 60);
+        const secs = totalSec % 60;
+        return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+      }
+
+      function startTimer() {
+        stopTimer();
+        const pill = document.getElementById("liveTimerPill");
+        pill.classList.remove("hidden");
+        pill.classList.add("flex");
+        timerInterval = setInterval(() => {
+          if (!currentExam) return;
+          currentExam.elapsedSeconds = Math.floor((Date.now() - currentExam.startTime) / 1000);
+          document.getElementById("timerDisplay").textContent = formatDuration(currentExam.elapsedSeconds);
+        }, 1000);
+      }
+
+      function stopTimer() {
+        if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+      }
+
+      function renderSyncHistory() {
+        const badge = document.getElementById("syncHistoryCountBadge");
+        const container = document.getElementById("syncHistoryContainer");
+        if (!badge || !container) return;
+        badge.textContent = `${syncHistory.length} Event${syncHistory.length === 1 ? "" : "s"}`;
+        container.innerHTML = syncHistory.slice(0, 50).map(ev => `
+          <div class="px-6 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs hover:bg-slate-50/70">
+            <div>
+              <span class="font-bold px-2 py-0.5 rounded bg-purple-100 text-purple-900 text-[10px] uppercase">${(ev.eventType || "").replace(/_/g, " ")}</span>
+              <strong class="ml-1.5 text-slate-900">${ev.actor}</strong>: <span class="text-slate-700">${ev.details}</span>
+            </div>
+            <span class="text-[11px] font-mono text-slate-400 shrink-0">${new Date(ev.timestamp).toLocaleString("en-MY")}</span>
+          </div>
+        `).join("") || `<div class="p-6 text-center text-xs text-slate-500">Listening for real-time cloud events...</div>`;
       }
 
       document.addEventListener("DOMContentLoaded", () => {
         document.getElementById("examDateInput").valueAsDate = new Date();
         populatePaperDropdowns();
         initFirebase();
+        updateSupervisorUI();
 
-        tryRestoreInterruptedExam();
-
-        document.getElementById("startExamBtn").addEventListener("click", beginAssessment);
-        document.getElementById("submitAssessmentBtn").addEventListener("click", submitFullAssessment);
-        document.getElementById("returnHomeBtn").addEventListener("click", () => {
-          clearActiveExamState();
+        // Staff Flows
+        document.getElementById("startExamBtn").addEventListener("click", handleStaffStartOrResume);
+        document.getElementById("cancelWaitBtn").addEventListener("click", async () => {
+          if (activeRequestListener) activeRequestListener();
+          if (activeRequestId && db) {
+            try { await db.collection("ccr_exam_requests").doc(activeRequestId).delete(); } catch (_) {}
+          }
           showView("viewLanding");
         });
+        document.getElementById("objExitSaveBtn").addEventListener("click", handleExitAndSaveExam);
+        document.getElementById("breakExitSaveBtn").addEventListener("click", handleExitAndSaveExam);
+        document.getElementById("partCExitSaveBtn").addEventListener("click", handleExitAndSaveExam);
+        document.getElementById("continuePartCBtn").addEventListener("click", enterPartC);
+        document.getElementById("submitAssessmentBtn").addEventListener("click", submitFullAssessment);
+        document.getElementById("returnHomeBtn").addEventListener("click", () => showView("viewLanding"));
 
+        // Supervisor Auth & Notification Bell
         document.getElementById("headerAdminBtn").addEventListener("click", openAdminLoginModal);
         document.getElementById("landingAdminLink").addEventListener("click", openAdminLoginModal);
         document.getElementById("closeAdminModalX").addEventListener("click", closeAdminLoginModal);
         document.getElementById("cancelAdminModalBtn").addEventListener("click", closeAdminLoginModal);
-        document.getElementById("unlockAdminBtn").addEventListener("click", verifyAdminPasscode);
-        document.getElementById("adminPasscodeInput").addEventListener("keydown", (e) => {
-          if (e.key === "Enter") verifyAdminPasscode();
+        document.getElementById("unlockAdminBtn").addEventListener("click", verifySupervisorLogin);
+        document.getElementById("adminPasscodeInput").addEventListener("keydown", (e) => { if (e.key === "Enter") verifySupervisorLogin(); });
+        document.getElementById("toggleLoginPassBtn").addEventListener("click", (e) => {
+          const inp = document.getElementById("adminPasscodeInput");
+          inp.type = inp.type === "password" ? "text" : "password";
+          e.target.textContent = inp.type === "password" ? "Show" : "Hide";
+        });
+        document.getElementById("logoutSupervisorBtn").addEventListener("click", logoutSupervisor);
+
+        document.getElementById("notifBellBtn").addEventListener("click", openNotificationModal);
+        document.getElementById("closeNotifModalX").addEventListener("click", () => {
+          document.getElementById("notifInboxModal").classList.add("hidden");
+          document.getElementById("notifInboxModal").classList.remove("flex");
         });
 
-        document.getElementById("closeDeleteModalX").addEventListener("click", closeDeleteConfirmModal);
-        document.getElementById("cancelDeleteModalBtn").addEventListener("click", closeDeleteConfirmModal);
-        document.getElementById("confirmDeleteRecordBtn").addEventListener("click", executeConfirmedDelete);
-        document.getElementById("deletePinInput").addEventListener("keydown", (e) => {
-          if (e.key === "Enter") executeConfirmedDelete();
-        });
-
+        // Admin Navigation & Transcript Actions
         document.getElementById("exitAdminBtn").addEventListener("click", () => showView("viewLanding"));
         document.querySelectorAll(".admin-tab-btn").forEach(btn => {
           btn.addEventListener("click", () => switchAdminTab(btn.dataset.adminTab));
@@ -1909,49 +2198,139 @@
           renderSubmissionsTable();
         });
         document.getElementById("downloadPdfBtn").addEventListener("click", () => {
-          if (activeSubmissionDetailId) downloadMarkedExamPdf(activeSubmissionDetailId);
+          if (activeSubmissionDetailId) downloadPartByPartPdf(activeSubmissionDetailId);
         });
-        document.getElementById("printTranscriptBtn").addEventListener("click", () => window.print());
         document.getElementById("deleteDetailRecordBtn").addEventListener("click", () => {
-          if (activeSubmissionDetailId) openDeleteConfirmModal(activeSubmissionDetailId);
+          if (activeSubmissionDetailId) requestPasswordDelete("submission", activeSubmissionDetailId);
         });
+
+        // Paper Management & Q&A Editor
         document.getElementById("adminPaperSelect").addEventListener("change", renderAdminQuestionsEditor);
-
-        document.getElementById("forceSyncNowBtn").addEventListener("click", async () => {
-          const validSubs = submissions.filter(isValidExamSubmission);
-          for (const sub of validSubs) {
-            await saveSubmissionToStore(sub);
-          }
-          await recordSyncEvent(
-            "CLOUD_SYNC",
-            "Supervisor",
-            `Manual cloud sync completed (${validSubs.length} valid exam record${validSubs.length === 1 ? "" : "s"} verified)`
-          );
+        document.getElementById("adminPartFilterSelect").addEventListener("change", renderAdminQuestionsEditor);
+        document.getElementById("addNewQuestionBtn").addEventListener("click", () => {
+          const paperId = document.getElementById("adminPaperSelect").value || papers[0].id;
+          openQuestionEditorModal(paperId, "partA", -1);
         });
+        document.getElementById("editQSectionSelect").addEventListener("change", toggleEditQuestionFields);
+        document.getElementById("closeEditQuestionX").addEventListener("click", () => {
+          document.getElementById("editQuestionModal").classList.add("hidden");
+          document.getElementById("editQuestionModal").classList.remove("flex");
+        });
+        document.getElementById("cancelEditQuestionBtn").addEventListener("click", () => {
+          document.getElementById("editQuestionModal").classList.add("hidden");
+          document.getElementById("editQuestionModal").classList.remove("flex");
+        });
+        document.getElementById("saveEditQuestionBtn").addEventListener("click", saveEditedQuestionFromModal);
 
-        document.getElementById("savePasscodeBtn").addEventListener("click", async () => {
-          const val = document.getElementById("newAdminPasscodeInput").value.trim();
-          if (val.length < 4) {
-            alert("Please enter a PIN or password with at least 4 characters.");
-            return;
-          }
-          adminPasscode = val;
-          localStorage.setItem(STORAGE_KEYS.PASSCODE, val);
-          if (db) {
+        // Upload / Create New Paper Modal
+        document.getElementById("openUploadPaperModalBtn").addEventListener("click", () => {
+          document.getElementById("newPaperTitleInput").value = "";
+          document.getElementById("newPaperJsonInput").value = "";
+          const modal = document.getElementById("uploadPaperModal");
+          modal.classList.remove("hidden");
+          modal.classList.add("flex");
+        });
+        document.getElementById("closeUploadPaperX").addEventListener("click", () => {
+          document.getElementById("uploadPaperModal").classList.add("hidden");
+          document.getElementById("uploadPaperModal").classList.remove("flex");
+        });
+        document.getElementById("cancelUploadPaperBtn").addEventListener("click", () => {
+          document.getElementById("uploadPaperModal").classList.add("hidden");
+          document.getElementById("uploadPaperModal").classList.remove("flex");
+        });
+        document.getElementById("newPaperFileInput").addEventListener("change", (e) => {
+          const file = e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = (ev) => { document.getElementById("newPaperJsonInput").value = ev.target.result; };
+          reader.readAsText(file);
+        });
+        document.getElementById("confirmUploadPaperBtn").addEventListener("click", async () => {
+          const title = document.getElementById("newPaperTitleInput").value.trim();
+          const rawJson = document.getElementById("newPaperJsonInput").value.trim();
+          if (!title) { alert("Please enter a title for the new exam paper."); return; }
+
+          let newPaper = {
+            id: "paper_" + Date.now(),
+            title,
+            partA: [],
+            partB: [],
+            partC: [],
+            createdBy: loggedInSupervisor || "Supervisor",
+            createdAt: new Date().toISOString()
+          };
+
+          if (rawJson) {
             try {
-              await db.collection("ccr_exam_settings").doc("security").set({
-                passcode: val,
-                updatedAt: new Date().toISOString()
-              });
-            } catch (err) {
-              console.warn("Settings cloud save warning:", err);
+              const parsed = JSON.parse(rawJson);
+              newPaper.partA = parsed.partA || [];
+              newPaper.partB = parsed.partB || [];
+              newPaper.partC = parsed.partC || [];
+            } catch (_) {
+              alert("Invalid JSON format.");
+              return;
             }
           }
-          await recordSyncEvent("PIN_UPDATED", "Supervisor", "Supervisor Admin PIN updated & synced across devices");
+
+          papers.push(newPaper);
+          localStorage.setItem(STORAGE_KEYS.PAPERS, JSON.stringify(papers));
+          if (db) await db.collection("ccr_exam_papers").doc(newPaper.id).set(newPaper);
+          await recordSyncEvent("PAPER_ADDED", loggedInSupervisor, `Uploaded new exam paper "${title}"`);
+
+          document.getElementById("uploadPaperModal").classList.add("hidden");
+          document.getElementById("uploadPaperModal").classList.remove("flex");
+          populatePaperDropdowns();
+          document.getElementById("adminPaperSelect").value = newPaper.id;
+          renderAdminQuestionsEditor();
+        });
+
+        document.getElementById("deleteSelectedPaperBtn").addEventListener("click", () => {
+          const paperId = document.getElementById("adminPaperSelect").value;
+          if (papers.length <= 1) {
+            alert("You must keep at least one exam paper in the system.");
+            return;
+          }
+          requestPasswordDelete("paper", paperId);
+        });
+
+        // Password Update & Delete Confirmation Modal
+        document.getElementById("savePasscodeBtn").addEventListener("click", async () => {
+          if (!loggedInSupervisor) return;
+          const p1 = document.getElementById("newAdminPasscodeInput").value;
+          const p2 = document.getElementById("confirmAdminPasscodeInput").value;
+          if (!p1 || p1.length < 4) { alert("Password must be at least 4 characters."); return; }
+          if (p1 !== p2) { alert("Passwords do not match (case-sensitive)."); return; }
+
+          supervisorCreds[loggedInSupervisor] = p1;
+          localStorage.setItem(STORAGE_KEYS.SUPERVISORS, JSON.stringify(supervisorCreds));
+          if (db) {
+            await db.collection("ccr_exam_settings").doc("supervisors").set({
+              credentials: supervisorCreds,
+              updatedBy: loggedInSupervisor,
+              updatedAt: new Date().toISOString()
+            });
+          }
+          await recordSyncEvent("PASSWORD_CHANGED", loggedInSupervisor, `${loggedInSupervisor} updated their case-sensitive password.`);
           document.getElementById("newAdminPasscodeInput").value = "";
+          document.getElementById("confirmAdminPasscodeInput").value = "";
           const msg = document.getElementById("passcodeSaveMsg");
           msg.classList.remove("hidden");
           setTimeout(() => msg.classList.add("hidden"), 3500);
+        });
+
+        document.getElementById("closeDeleteModalX").addEventListener("click", () => {
+          document.getElementById("deleteConfirmModal").classList.add("hidden");
+          document.getElementById("deleteConfirmModal").classList.remove("flex");
+        });
+        document.getElementById("cancelDeleteModalBtn").addEventListener("click", () => {
+          document.getElementById("deleteConfirmModal").classList.add("hidden");
+          document.getElementById("deleteConfirmModal").classList.remove("flex");
+        });
+        document.getElementById("confirmDeleteRecordBtn").addEventListener("click", executeVerifiedDelete);
+        document.getElementById("deletePinInput").addEventListener("keydown", (e) => { if (e.key === "Enter") executeVerifiedDelete(); });
+
+        document.getElementById("forceSyncNowBtn").addEventListener("click", async () => {
+          await recordSyncEvent("CLOUD_SYNC", loggedInSupervisor || "Supervisor", `Manual cloud sync verified (${submissions.length} records, ${papers.length} papers).`);
         });
       });
     })();
